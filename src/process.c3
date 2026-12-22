@@ -93,7 +93,7 @@ fn void process(ProcessContext* context_arg) @private
 
 				if (conf.http.keep_alive.enabled)
 				{
-					process_keep_alive(tmem, conf, &ctx, &req, &res, socket, router, log);
+					process_keep_alive(tmem, conf, &ctx, initial_ctx, &req, &res, socket, router, log);
 				}
 				else
 				{
@@ -283,6 +283,7 @@ fn ProcessResult process_single(
  @param [&inout] allocator : "Allocator used during the request processing"
  @param [&in] conf : "Server configuration"
  @param [&inout] ctx : "Request pipeline context"
+ @param [&in] initial_ctx : "Server context used to seed each request context"
  @param [&inout] req : "Request buffer to reuse"
  @param [&inout] res : "Response buffer to reuse"
  @param [&inout] socket : "Client socket"
@@ -293,6 +294,7 @@ fn void process_keep_alive(
 	Allocator allocator,
 	Config* conf,
 	Context* ctx,
+	Context* initial_ctx,
 	HttpRequest* req,
 	HttpResponse* res,
 	TcpSocket* socket,
@@ -316,6 +318,12 @@ fn void process_keep_alive(
 
 		req.reset();
 		res.reset();
+
+		// Every request starts with a fresh context seeded from the server
+		// context, so request-local values cannot leak across keep-alive
+		// requests.
+		ctx.clear();
+		ctx.add_from(initial_ctx);
 	}
 }
 

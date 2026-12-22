@@ -8,10 +8,14 @@ import std::io;
 
 <*
  HTTP headers map keyed by header name.
+
+ Header names are matched case-insensitively using ASCII letter folding.
+ The spelling of the first inserted name is kept for storage and output.
 *>
 struct HttpHeaders (Printable)
 {
 	HashMap{String, List{String}} header_map;
+	HashMap{String, String} canonical_map;
 
 	Allocator allocator;
 }
@@ -26,6 +30,7 @@ struct HttpHeaders (Printable)
 fn HttpHeaders* HttpHeaders.init(&self, Allocator allocator)
 {
 	self.header_map.init(allocator);
+	self.canonical_map.init(allocator);
 	self.allocator = allocator;
 	return self;
 }
@@ -42,6 +47,49 @@ fn bool HttpHeaders.is_initialized(&self)
 }
 
 <*
+ Find a header entry regardless of the casing of the requested name.
+
+ @param self : "Header collection to search"
+ @param header_name : "Header field name"
+ @return "The matching entry, or NOT_FOUND~ if no such header exists"
+*>
+fn map::Entry{String, List{String}}*? HttpHeaders.find_entry(&self, String header_name)
+{
+	@pool()
+	{
+		String normalized = header_name.to_lower_tcopy();
+		if (try canonical = self.canonical_map.get_ref(normalized))
+		{
+			if (try entry = self.header_map.get_entry(*canonical))
+			{
+				return entry;
+			}
+		}
+		return NOT_FOUND~;
+	};
+}
+
+<*
+ Store a new header entry and remember its canonical spelling.
+
+ @param self : "Header collection to update"
+ @param header_name : "Header field name"
+ @param header_values : "List of header field values"
+*>
+fn void HttpHeaders.store_header(&self, String header_name, List{String} header_values)
+{
+	@pool()
+	{
+		String normalized = header_name.to_lower_tcopy();
+		self.header_map.set(header_name, header_values);
+		if (try entry = self.header_map.get_entry(header_name))
+		{
+			self.canonical_map.set(normalized, entry.key);
+		}
+	};
+}
+
+<*
  Set header values in the headers map.
 
  If the header key already exists, the value list is replaced with the new values.
@@ -53,7 +101,7 @@ fn bool HttpHeaders.is_initialized(&self)
 *>
 fn bool HttpHeaders.set_header_values(&self, String header_name, String ...header_values)
 {
-	if (try entry = self.header_map.get_entry(header_name))
+	if (try entry = self.find_entry(header_name))
 	{
 		entry.value.clear();
 		entry.value.push_all(header_values);
@@ -64,7 +112,7 @@ fn bool HttpHeaders.set_header_values(&self, String header_name, String ...heade
 		List{String} header;
 		header.init(self.allocator);
 		header.push_all(header_values);
-		self.header_map.set(header_name, header);
+		self.store_header(header_name, header);
 		return false;
 	}
 }
@@ -81,7 +129,16 @@ fn bool HttpHeaders.set_header_values(&self, String header_name, String ...heade
 *>
 fn bool HttpHeaders.set_header_values_list(&self, String header_name, List{String} header_values) @operator([]=)
 {
-	return self.header_map.set(header_name, header_values);
+	if (try entry = self.find_entry(header_name))
+	{
+		entry.value = header_values;
+		return true;
+	}
+	else
+	{
+		self.store_header(header_name, header_values);
+		return false;
+	}
 }
 
 <*
@@ -96,7 +153,7 @@ fn bool HttpHeaders.set_header_values_list(&self, String header_name, List{Strin
 *>
 fn bool HttpHeaders.set_header_value(&self, String header_name, String header_value)
 {
-	if (try entry = self.header_map.get_entry(header_name))
+	if (try entry = self.find_entry(header_name))
 	{
 		entry.value.clear();
 		entry.value.push(header_value);
@@ -107,7 +164,7 @@ fn bool HttpHeaders.set_header_value(&self, String header_name, String header_va
 		List{String} header;
 		header.init(self.allocator);
 		header.push(header_value);
-		self.header_map.set(header_name, header);
+		self.store_header(header_name, header);
 		return false;
 	}
 }
@@ -124,7 +181,7 @@ fn bool HttpHeaders.set_header_value(&self, String header_name, String header_va
 *>
 fn bool HttpHeaders.add_header_values(&self, String header_name, String ...header_values)
 {
-	if (try entry = self.header_map.get_entry(header_name))
+	if (try entry = self.find_entry(header_name))
 	{
 		entry.value.push_all(header_values);
 		return true;
@@ -134,7 +191,7 @@ fn bool HttpHeaders.add_header_values(&self, String header_name, String ...heade
 		List{String} header;
 		header.init(self.allocator);
 		header.push_all(header_values);
-		self.header_map.set(header_name, header);
+		self.store_header(header_name, header);
 		return false;
 	}
 }
@@ -151,7 +208,7 @@ fn bool HttpHeaders.add_header_values(&self, String header_name, String ...heade
 *>
 fn bool HttpHeaders.add_header_value(&self, String header_name, String header_value)
 {
-	if (try entry = self.header_map.get_entry(header_name))
+	if (try entry = self.find_entry(header_name))
 	{
 		entry.value.push(header_value);
 		return true;
@@ -161,7 +218,7 @@ fn bool HttpHeaders.add_header_value(&self, String header_name, String header_va
 		List{String} header;
 		header.init(self.allocator);
 		header.push(header_value);
-		self.header_map.set(header_name, header);
+		self.store_header(header_name, header);
 		return false;
 	}
 }
@@ -175,7 +232,11 @@ fn bool HttpHeaders.add_header_value(&self, String header_name, String header_va
 *>
 fn List{String}? HttpHeaders.get_header_values(&self, String header_name) @operator([])
 {
-	return *self.header_map.get_ref(header_name) @inline;
+	if (try entry = self.find_entry(header_name))
+	{
+		return entry.value;
+	}
+	return NOT_FOUND~;
 }
 
 <*
@@ -260,17 +321,30 @@ macro HttpHeaders.@each_entry(headers; @body(entry))
 }
 
 <*
+ Clear all headers and free their value lists.
+
+ @param self : "Header collection to clear"
+*>
+fn void HttpHeaders.clear(&self)
+{
+	foreach (List{String} value : self.header_map.value_iter())
+	{
+		value.free();
+	}
+	self.header_map.clear();
+	self.canonical_map.clear();
+}
+
+<*
  Free the header collection and its internal resources.
 
  @param self : "Header collection to free"
 *>
 fn void HttpHeaders.free(&self)
 {
-	foreach (List{String} value : self.header_map.value_iter())
-	{
-		value.free();
-	}
+	self.clear();
 	self.header_map.free();
+	self.canonical_map.free();
 }
 
 <*

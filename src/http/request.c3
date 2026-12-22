@@ -63,7 +63,7 @@ fn void HttpRequest.reset(HttpRequest* self)
 	self.method = HttpVerb.UNKNOWN;
 	self.uri = "";
 
-	self.headers.header_map.clear();
+	self.headers.clear();
 	self.query.param_map.clear();
 	self.params.param_map.clear();
 

@@ -110,8 +110,7 @@ group::get{Counter}(api, "/counter", &Counter.handle, &counter);
 ```
 
 Middleware registered with `use("/")` applies to every route in the group,
-including routes added later, and nested groups inherit it. See
-[Middleware](middleware.md) for ordering and short-circuiting.
+including routes added later, and nested groups inherit it.s
 
 ## Group lifetime
 

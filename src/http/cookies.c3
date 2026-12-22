@@ -318,7 +318,7 @@ fn void HttpResponse.set_cookie(&self, Allocator allocator, String name, String 
 			sz eq = existing.index_of_char('=') ?? -1;
 			if (eq < 0) continue;
 
-			String existing_name = existing[0..eq].trim();
+			String existing_name = existing[0..eq - 1].trim();
 
 			if (existing_name == name)
 			{
@@ -329,4 +329,23 @@ fn void HttpResponse.set_cookie(&self, Allocator allocator, String name, String 
 	}
 
 	self.headers.add_header_value("Set-Cookie", cookie_str);
+}
+
+<*
+ Delete a response cookie by clearing its value and expiring it immediately.
+
+ Sets `Max-Age=0` and replaces any existing `Set-Cookie` entry for the same
+ name. Pass matching `Domain`/`Path` options when the original cookie was
+ scoped to them.
+
+ @param self : "Response receiving the Set-Cookie header"
+ @param allocator : "Allocator used to format date values"
+ @param name : "Cookie name"
+ @param options : "Additional cookie attributes to emit"
+*>
+fn void HttpResponse.delete_cookie(&self, Allocator allocator, String name, CookieOptions options = { })
+{
+	options.use = options.use | CookieOption.MAX_AGE;
+	options.max_age = DURATION_ZERO;
+	self.set_cookie(allocator, name, "", options);
 }

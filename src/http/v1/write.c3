@@ -32,8 +32,8 @@ fn void? write_response(HttpResponse* res, TcpSocket* socket)
 
 		res.headers.@each(; String key, List{String} values)
 		{
-			// set cookie needs to be handled differently (each value on new line)
-			if (key == "Set-Cookie")
+			// Set-Cookie needs to be handled differently (each value on new line).
+			if (key.compare_to_ignore_case("Set-Cookie") == 0)
 			{
 				foreach (value : values)
 				{

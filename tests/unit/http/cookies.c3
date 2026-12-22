@@ -9,6 +9,7 @@ import std::collections::list;
 import std::time::datetime;
 
 import c3api::http::cookies;
+import c3api::http::request;
 import c3api::http::response;
 
 fn void test_cookie_options_builder_sets_flags_and_values() @test
@@ -62,6 +63,72 @@ fn void test_cookie_options_builder_produces_set_cookie_header() @test
 		assert(values.len() == 1);
 		assert(values[0]
 			== "session=abc; Max-Age=3600; Domain=example.com; Path=/app; Secure; HttpOnly; SameSite=Lax; Partitioned");
+	}
+	else
+	{
+		assert(false);
+	}
+}
+
+fn void test_get_cookie_accepts_lowercase_header_name() @test
+{
+	DynamicArenaAllocator arena;
+	arena.init(mem, 4096);
+	defer arena.free();
+
+	HttpRequest req;
+	req.init(&arena);
+	defer req.free();
+
+	req.headers.set_header_value("cookie", "session=abc; theme=dark");
+
+	String session = req.get_cookie("session") ?? "";
+	assert(session == "abc");
+	assert((req.get_cookie("theme") ?? "") == "dark");
+}
+
+fn void test_delete_cookie_expires_existing_set_cookie() @test
+{
+	DynamicArenaAllocator arena;
+	arena.init(mem, 4096);
+	defer arena.free();
+
+	HttpResponse res;
+	res.init(&arena);
+	defer res.free();
+
+	res.set_cookie(mem, "session", "abc");
+	res.delete_cookie(mem, "session");
+
+	if (try values = res.headers.get_header_values("Set-Cookie"))
+	{
+		assert(values.len() == 1);
+		assert(values[0] == "session=; Max-Age=0");
+	}
+	else
+	{
+		assert(false);
+	}
+}
+
+fn void test_delete_cookie_keeps_matching_scope_options() @test
+{
+	DynamicArenaAllocator arena;
+	arena.init(mem, 4096);
+	defer arena.free();
+
+	HttpResponse res;
+	res.init(&arena);
+	defer res.free();
+
+	CookieOptions options = { };
+	options.with_path("/app").with_domain("example.com");
+	res.delete_cookie(mem, "session", options);
+
+	if (try values = res.headers.get_header_values("Set-Cookie"))
+	{
+		assert(values.len() == 1);
+		assert(values[0] == "session=; Max-Age=0; Domain=example.com; Path=/app");
 	}
 	else
 	{

@@ -75,6 +75,24 @@ fn Context* Context.init(&self, Allocator allocator)
 }
 
 <*
+ Clear all request-scoped values and pipeline state.
+
+ Values referenced by the context are not freed. The context keeps its
+ allocator and can be seeded again with `add_from`.
+
+ @param [&inout] self : "Context to clear"
+*>
+fn void Context.clear(&self)
+{
+	self.objects.clear();
+	self.map.clear();
+
+	self.middlewares = {};
+	self.handler = null;
+	self.middleware_idx = 0;
+}
+
+<*
  Copy all registered objects and request-scoped values from another context.
 
  Existing entries with the same type id or key are overwritten.

@@ -45,7 +45,7 @@ fn HttpResponse* HttpResponse.init(&self, Allocator allocator)
 fn void HttpResponse.reset(HttpResponse* self)
 {
 	self.status = HttpStatus.UNKNOWN;
-	self.headers.header_map.clear();
+	self.headers.clear();
 	self.body = { };
 }
 
