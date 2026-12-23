@@ -139,7 +139,7 @@ fn String json_encode(Allocator allocator, LogEntry* entry)
 						case SIGNED_INT:
 						case UNSIGNED_INT:
 						case FLOAT:
-							out.appendf("%s", field.value);
+							out.appendf("%s", elem);
 							break;
 						default:
 							out.appendf(`"%s"`, elem);

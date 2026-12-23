@@ -4,6 +4,7 @@
 module c3api::log;
 
 import std::io;
+import std::os;
 import std::time;
 import std::collections::list;
 
@@ -53,7 +54,7 @@ interface Logger
 	fn void error(String message, Field ...fields);
 
 	<*
-	 Write a fatal-level message.
+	 Write a fatal-level message and terminate the process with exit code 1.
 
 	 @param [in] message : "Human-readable log message"
 	 @param [in] fields : "Optional structured context"
@@ -106,7 +107,8 @@ interface Logger
 	fn void errorf(String format_msg, String struct_msg, Field ...fields);
 
 	<*
-	 Write a fatal-level formatted and structured message.
+	 Write a fatal-level formatted and structured message and terminate the
+	 process with exit code 1.
 
 	 @param [in] format_msg : "Format-string template for text output"
 	 @param [in] struct_msg : "Structured message value for JSON output"
@@ -168,7 +170,8 @@ fn C3ApiLogger* C3ApiLogger.init(&self, Allocator allocator)
 }
 
 <*
- Write a plain message at the given level.
+ Write a plain message at the given level. A fatal level flushes the sinks and
+ terminates the process with exit code 1.
 
  @param level : "Severity level for the entry"
  @param [in] message : "Human-readable log message"
@@ -190,10 +193,15 @@ fn void C3ApiLogger.log(&self, LogLevel level, String message, Field ...fields)
 			registration.sink.write(&entry);
 		}
 	}
+	if (level == LogLevel.FATAL)
+	{
+		exit_after_fatal(self);
+	}
 }
 
 <*
- Write a formatted and structured message at the given level.
+ Write a formatted and structured message at the given level. A fatal level
+ flushes the sinks and terminates the process with exit code 1.
 
  @param level : "Severity level for the entry"
  @param [in] format_msg : "Format-string template for text output"
@@ -216,6 +224,22 @@ fn void C3ApiLogger.logf(&self, LogLevel level, String format_msg, String struct
 			registration.sink.write(&entry);
 		}
 	}
+	if (level == LogLevel.FATAL)
+	{
+		exit_after_fatal(self);
+	}
+}
+
+<*
+ Flush registered sinks and terminate after a fatal entry.
+*>
+fn void exit_after_fatal(C3ApiLogger* self) @private
+{
+	foreach (LogSinkRegistration registration : self.sinks)
+	{
+		(void)registration.sink.sync();
+	}
+	os::exit(1);
 }
 
 <*
@@ -274,7 +298,7 @@ fn void C3ApiLogger.error(&self, String message, Field ...fields) @dynamic
 }
 
 <*
- Write a fatal-level message.
+ Write a fatal-level message and terminate the process with exit code 1.
 
  @param [in] message : "Human-readable log message"
  @param [in] fields : "Optional structured context"
@@ -345,7 +369,8 @@ fn void C3ApiLogger.errorf(&self, String format_msg, String struct_msg, Field ..
 }
 
 <*
- Write a fatal-level formatted and structured message.
+ Write a fatal-level formatted and structured message and terminate the
+ process with exit code 1.
 
  @param [in] format_msg : "Format-string template for text output"
  @param [in] struct_msg : "Structured message value for JSON output"

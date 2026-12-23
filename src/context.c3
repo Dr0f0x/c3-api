@@ -87,7 +87,7 @@ fn void Context.clear(&self)
 	self.objects.clear();
 	self.map.clear();
 
-	self.middlewares = {};
+	self.middlewares = { };
 	self.handler = null;
 	self.middleware_idx = 0;
 }

@@ -67,9 +67,9 @@ fn void ConsoleSink.write(&self, LogEntry* entry) @dynamic
 		self.mutex.@in_lock()
 		{
 			String encoded = self.encoder(tmem, entry);
-			if (entry.level > LogLevel.ERROR)
+			if (entry.level >= LogLevel.ERROR)
 			{
-				io::eprint(encoded);
+				io::eprintn(encoded);
 			}
 			else
 			{

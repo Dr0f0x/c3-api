@@ -26,7 +26,13 @@ fn void read_cookie(void* self = null, Allocator allocator, HandlerContext* ctx,
 	res.body = req.get_cookie("session") ?? "none";
 }
 
-fn void set_cookie_lower(void* self = null, Allocator allocator, HandlerContext* ctx, HttpRequest* req, HttpResponse* res)
+fn void set_cookie_lower(
+	void* self = null,
+	Allocator allocator,
+	HandlerContext* ctx,
+	HttpRequest* req,
+	HttpResponse* res
+)
 {
 	res.status = HttpStatus.OK;
 	res.body = "ok";
@@ -38,7 +44,7 @@ fn void context_scope(void* self = null, Allocator allocator, HandlerContext* ct
 {
 	int marker;
 	bool string_seen = ctx.set("context-marker", &marker);
-	bool type_seen = @ok(ctx.resolve(int));
+	bool type_seen   = @ok(ctx.resolve(int));
 	if (!type_seen) ctx.register(int, &marker);
 
 	res.status = HttpStatus.OK;
