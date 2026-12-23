@@ -419,7 +419,9 @@ server.init(tmem, &config);
 defer server.free();
 ```
 
-The snippet below shows the configuration structure and the default values. If you want a more detailed explanation of all available settings, take a look at the corresponding page in the [documentation](TO-DO).
+The snippet below shows the configuration structure and the default values.
+For a detailed explanation of all available settings, see the
+[configuration overview](https://dr0f0x.github.io/c3-api/mkdocs/configuration/overview/).
 
 ```json
 {
@@ -437,9 +439,11 @@ The snippet below shows the configuration structure and the default values. If y
   },
   "cors": {
     "enabled": false,
-    "allow_methods": "GET, POST, OPTIONS",
-    "allow_headers": "Content-Type",
-    "allow_origin": "*"
+    "allow_methods": ["GET", "POST", "OPTIONS"],
+    "allow_headers": ["Content-Type"],
+    "allow_origin": "*",
+    "allow_credentials": false,
+    "max_age": 0
   },
   "concurrency": {
     "mode": "THREAD_POOL",

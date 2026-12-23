@@ -134,7 +134,10 @@ fn void? write_to_file(Config* config, Path path)
 		}
 		File file = file::open_path(path, "w")!;
 
-		String json_str = json::marshal(tmem, *config, indent: Indent.SPACE_2);
+		Config serializable = *config;
+		serializable.http.keep_alive.idle_timeout_ms /= time::MS;
+		serializable.concurrency.thread_pool.keep_alive_ms /= time::MS;
+		String json_str = json::marshal(tmem, serializable, indent: Indent.SPACE_2);
 		file.write(json_str)!!;
 		file.flush()!;
 		file.close()!;
@@ -163,6 +166,12 @@ fn void? Config.parse_from_file(&self, Allocator allocator, Path path)
 		String content = (String)buffer[:read];
 		Object* json   = json::tparse(content)!!;
 		file.close()!;
+
+		warn_unknown_keys(
+			json,
+			"config",
+			{ "address", "port", "tcp_backlog", "http", "cors", "concurrency", "logging" }
+		);
 
 		String parsed_address = get_or_default{String}(json, "address", DEFAULT_CONFIG.address);
 
@@ -200,6 +209,35 @@ fn void Config.free(&self, Allocator allocator)
 	self.cors.free(allocator);
 	self.logging.free(allocator);
 	self.concurrency.free(allocator);
+}
+
+macro void warn_unknown_keys(Object* obj, String context, String[] known_keys) @private
+{
+	obj.@each_entry(; String key, Object* value)
+	{
+		bool known = false;
+		foreach (known_key : known_keys)
+		{
+			if (key == known_key)
+			{
+				known = true;
+				break;
+			}
+		}
+		if (!known)
+		{
+			io::printfn("[%s] [WARN] parsed config contained unknown key %s in %s, ignoring it", datetime::now()
+				.format(tmem, DateTimeFormat.UNIXDATE), key, context);
+		}
+	};
+}
+
+fn void warn_invalid_config_value(String key, String default_value) @private
+{
+	io::printfn(
+		"[%s] [WARN] parsed config contained no or invalid value for %s, falling back to default %s",
+		datetime::now()
+		.format(tmem, DateTimeFormat.UNIXDATE), key, default_value);
 }
 
 macro Type get_or_default(Object* obj, String key, Type default_val) <Type> @private

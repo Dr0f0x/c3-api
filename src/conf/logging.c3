@@ -59,7 +59,10 @@ fn void LoggingConfig.parse_from_object(&self, Allocator allocator, Object* logg
 {
 	@pool()
 	{
+		warn_unknown_keys(logging_obj, "logging", { "console", "file" });
+
 		Object* console_obj = logging_obj.get_or_create_obj("console");
+		warn_unknown_keys(console_obj, "logging.console", { "enabled", "min_level" });
 		self.console.enabled = get_or_default{bool}(console_obj, "enabled", DEFAULT_LOGGING_CONFIG.console.enabled);
 
 		String console_min_level = get_or_default{String}(
@@ -75,6 +78,7 @@ fn void LoggingConfig.parse_from_object(&self, Allocator allocator, Object* logg
 		);
 
 		Object* file_obj = logging_obj.get_or_create_obj("file");
+		warn_unknown_keys(file_obj, "logging.file", { "enabled", "min_level" });
 		self.file.enabled = get_or_default{bool}(file_obj, "enabled", DEFAULT_LOGGING_CONFIG.file.enabled);
 
 		String file_min_level = get_or_default{String}(

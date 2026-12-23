@@ -180,7 +180,9 @@ server.run()!!;
 ```
 
 The built-in CORS middleware is enabled through the server configuration. It
-adds the configured `Access-Control-Allow-*` headers to `OPTIONS` requests. See
+validates the request `Origin` and sets the allowed `Access-Control-Allow-*`
+headers, including credentials and preflight max age, adding `Vary: Origin`
+when responses depend on the request origin. See
 [CORS configuration](../configuration/cors.md).
 
 ## See also

@@ -6,6 +6,7 @@ module c3api @private;
 import std::io;
 import std::time;
 import std::time::clock;
+import std::collections::list;
 
 import c3api::config;
 import c3api::context;
@@ -13,9 +14,9 @@ import c3api::context;
 <*
  Built-in middleware implementations provided by the framework.
 
- The CORS middleware adds the configured cross-origin headers to OPTIONS
- requests, while the logging middleware reports each request once the
- pipeline has completed.
+ The CORS middleware validates request origins and adds the configured
+ cross-origin headers, while the logging middleware reports each request once
+ the pipeline has completed.
 *>
 struct BuiltinMiddleware
 {
@@ -23,11 +24,48 @@ struct BuiltinMiddleware
 	log::Logger log;
 }
 
+fn String cors_request_origin(HttpRequest* req) @private
+{
+	if (try values = req.headers.get_header_values("Origin"))
+	{
+		foreach (value : values)
+		{
+			if (value.len > 0) return value;
+		}
+	}
+	return "";
+}
+
+fn void ensure_vary_origin(HttpResponse* res) @private
+{
+	List{String}? values = res.headers.get_header_values("Vary");
+	if (catch err = values)
+	{
+		res.headers.set_header_value("Vary", "Origin");
+		return;
+	}
+
+	foreach (value : values)
+	{
+		foreach (part : value.tsplit(","))
+		{
+			String token = part.trim();
+			if (token == "*" || token.compare_to_ignore_case("Origin") == 0)
+			{
+				return;
+			}
+		}
+	}
+	res.headers.add_header_value("Vary", "Origin");
+}
+
 <*
  Built-in CORS middleware.
 
- Populates the configured `Access-Control-Allow-*` headers for OPTIONS
- requests and continues the pipeline.
+ Validates the request `Origin` against the configured `allow_origin` and adds
+ the allowed cross-origin response headers. `OPTIONS` requests also receive
+ the configured methods, headers, and preflight max age. Adds `Vary: Origin`
+ when the response depends on the request origin.
 
  @param [&inout] self : "Builtin middleware state holding the server config"
  @param [&inout] allocator : "Allocator available during the request processing"
@@ -37,12 +75,61 @@ struct BuiltinMiddleware
 *>
 fn void BuiltinMiddleware.cors(&self, Allocator allocator, MiddlewareContext* ctx, HttpRequest* req, HttpResponse* res)
 {
-	if (req.method == HttpVerb.OPTIONS)
+	config::CorsConfig* cors = &self.conf.cors;
+	String origin            = cors_request_origin(req);
+	bool wildcard            = cors.allow_origin == "*";
+
+	String allowed_origin = "";
+	bool origin_allowed   = false;
+
+	if (wildcard && !cors.allow_credentials)
 	{
-		res.headers.set_header_value("Access-Control-Allow-Origin", self.conf.cors.allow_origin);
-		res.headers.set_header_value("Access-Control-Allow-Methods", self.conf.cors.allow_methods);
-		res.headers.set_header_value("Access-Control-Allow-Headers", self.conf.cors.allow_headers);
+		allowed_origin = "*";
+		origin_allowed = true;
 	}
+	else if (wildcard)
+	{
+		ensure_vary_origin(res);
+		allowed_origin = origin;
+		origin_allowed = origin.len > 0;
+	}
+	else
+	{
+		ensure_vary_origin(res);
+		origin_allowed = origin.len > 0 && origin == cors.allow_origin;
+		if (origin_allowed) allowed_origin = cors.allow_origin;
+	}
+
+	if (origin_allowed)
+	{
+		res.headers.set_header_value("Access-Control-Allow-Origin", allowed_origin);
+
+		if (cors.allow_credentials)
+		{
+			res.headers.set_header_value("Access-Control-Allow-Credentials", "true");
+		}
+
+		if (req.method == HttpVerb.OPTIONS)
+		{
+			DString methods = dstring::new_with_capacity(allocator, 64);
+			foreach (i, method : cors.allow_methods)
+			{
+				if (i > 0) methods.append(", ");
+				methods.append(method.to_constant_string());
+			}
+			res.headers.set_header_value("Access-Control-Allow-Methods", methods.str_view());
+
+			DString headers = dstring::new_with_capacity(allocator, 64);
+			foreach (i, header : cors.allow_headers)
+			{
+				if (i > 0) headers.append(", ");
+				headers.append(header);
+			}
+			res.headers.set_header_value("Access-Control-Allow-Headers", headers.str_view());
+			res.headers.set_header_value("Access-Control-Max-Age", string::tformat("%d", cors.max_age));
+		}
+	}
+
 	ctx.next(allocator, req, res);
 }
 

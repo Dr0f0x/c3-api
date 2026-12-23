@@ -16,7 +16,7 @@ import time
 import urllib.error
 import urllib.request
 import zipfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -141,16 +141,33 @@ def _free_port() -> int:
         return int(sock.getsockname()[1])
 
 
-def _write_config(app_dir: Path, port: int) -> None:
+def _write_config(
+    app_dir: Path,
+    port: int,
+    cors: dict[str, Any] | None = None,
+) -> None:
     """Write a minimal server configuration for the test application.
 
     Args:
         app_dir: Working directory where ``c3api.conf.json`` is written.
         port: Port the server should listen on.
+        cors: Optional CORS configuration overrides.
     """
+    cors_config: dict[str, Any] = {
+        "enabled": True,
+        "allow_methods": ["GET", "PATCH", "OPTIONS"],
+        "allow_headers": ["Content-Type", "X-Test-Header"],
+        "allow_origin": "https://allowed.example",
+        "allow_credentials": True,
+        "max_age": 600,
+    }
+    if cors is not None:
+        cors_config.update(cors)
+
     config = {
         "address": "127.0.0.1",
         "port": port,
+        "cors": cors_config,
         "logging": {
             "console": {"enabled": False},
             "file": {"enabled": False},
@@ -287,3 +304,61 @@ def server_url(app_binary: tuple[Path, Path], request: pytest.FixtureRequest) ->
         finally:
             _report(request.config, "integration: stopping test app")
             _stop_process(process)
+
+
+@pytest.fixture
+def custom_server(
+    app_binary: tuple[Path, Path],
+    tmp_path: Path,
+    request: pytest.FixtureRequest,
+) -> Iterator[Callable[[dict[str, Any]], str]]:
+    """Start test application instances with custom CORS configuration.
+
+    Args:
+        app_binary: Application directory and compiled binary from ``app_binary``.
+        tmp_path: Temporary directory for per-server working directories.
+        request: Fixture request providing access to the pytest configuration.
+
+    Yields:
+        A callable accepting CORS configuration overrides and returning the
+        base URL of a running application instance.
+    """
+    _, binary = app_binary
+    processes: list[subprocess.Popen[bytes]] = []
+    log_files: list[Any] = []
+
+    def start(cors: dict[str, Any]) -> str:
+        workdir = tmp_path / f"server-{len(processes)}"
+        workdir.mkdir()
+        port = _free_port()
+        _write_config(workdir, port, cors)
+
+        base_url = f"http://127.0.0.1:{port}"
+        log_path = workdir / "server.log"
+        _report(request.config, f"integration: starting custom test app on {base_url}")
+
+        log_file = log_path.open("wb", buffering=0)
+        process = subprocess.Popen(
+            [str(binary)],
+            cwd=workdir,
+            stdout=log_file,
+            stderr=subprocess.STDOUT,
+        )
+        try:
+            _wait_until_ready(process, base_url, log_path)
+        except Exception:
+            _stop_process(process)
+            log_file.close()
+            raise
+
+        processes.append(process)
+        log_files.append(log_file)
+        return base_url
+
+    try:
+        yield start
+    finally:
+        for process in processes:
+            _stop_process(process)
+        for log_file in log_files:
+            log_file.close()

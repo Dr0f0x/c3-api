@@ -153,7 +153,7 @@ fn ProcessResult process_single(
 		}
 	};
 
-	ulong? ready = net::poll_ms(p, (long)conf.http.keep_alive.idle_timeout_ms);
+	ulong? ready = net::poll(p, conf.http.keep_alive.idle_timeout_ms);
 	if (catch err = ready)
 	{
 		log.errorf("Poll failed: %s", "Poll failed", log::_error(&err));

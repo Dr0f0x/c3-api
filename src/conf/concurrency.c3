@@ -26,7 +26,7 @@ const ConcurrencyConfig DEFAULT_CONCURRENCY_CONFIG = {
 	.thread_pool = {
 		.max_threads = 32,
 		.queue_capacity = 10000,
-		.keep_alive_ms = (Duration)((30 * time::SEC) / time::MS),
+		.keep_alive_ms = 30 * time::SEC,
 	},
 };
 
@@ -55,6 +55,8 @@ fn void ConcurrencyConfig.parse_from_object(&self, Allocator allocator, Object* 
 {
 	@pool()
 	{
+		warn_unknown_keys(concurrency_obj, "concurrency", { "mode", "thread_pool" });
+
 		String mode = get_or_default{String}(
 			concurrency_obj,
 			"mode",
@@ -67,11 +69,16 @@ fn void ConcurrencyConfig.parse_from_object(&self, Allocator allocator, Object* 
 			DEFAULT_CONCURRENCY_CONFIG.mode
 		);
 
+		Object* thread_pool_obj = concurrency_obj.get_or_create_obj("thread_pool");
+		warn_unknown_keys(
+			thread_pool_obj,
+			"concurrency.thread_pool",
+			{ "max_threads", "queue_capacity", "keep_alive_ms" }
+		);
+
 		switch (self.mode)
 		{
 			case ConcurrencyMode.THREAD_POOL:
-				Object* thread_pool_obj = concurrency_obj.get_or_create_obj("thread_pool");
-
 				self.thread_pool.max_threads = get_or_default{uint}(
 					thread_pool_obj,
 					"max_threads",
@@ -91,7 +98,7 @@ fn void ConcurrencyConfig.parse_from_object(&self, Allocator allocator, Object* 
 				) * time::MS;
 
 			case ConcurrencyMode.THREAD_PER_REQUEST:
-			// nothing to handle
+				self.thread_pool = DEFAULT_CONCURRENCY_CONFIG.thread_pool;
 		}
 	};
 }

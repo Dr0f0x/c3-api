@@ -31,7 +31,7 @@ const HttpConfig DEFAULT_HTTP_CONFIG = {
 	.keep_alive = {
 		.enabled = true,
 		.max_requests_per_connection = 500,
-		.idle_timeout_ms = (Duration)((10 * time::SEC) / time::MS),
+		.idle_timeout_ms = 10 * time::SEC,
 	}
 };
 
@@ -64,10 +64,17 @@ fn void HttpConfig.parse_from_object(&self, Allocator allocator, Object* http_ob
 {
 	@pool()
 	{
+		warn_unknown_keys(http_obj, "http", { "trace_enabled", "max_read_size", "keep_alive" });
+
 		self.trace_enabled = get_or_default{bool}(http_obj, "trace_enabled", DEFAULT_HTTP_CONFIG.trace_enabled);
 		self.max_read_size = get_or_default{ulong}(http_obj, "max_read_size", DEFAULT_HTTP_CONFIG.max_read_size);
 
 		Object* keep_alive_obj = http_obj.get_or_create_obj("keep_alive");
+		warn_unknown_keys(
+			keep_alive_obj,
+			"http.keep_alive",
+			{ "enabled", "max_requests_per_connection", "idle_timeout_ms" }
+		);
 
 		self.keep_alive.enabled = get_or_default{bool}(
 			keep_alive_obj,
