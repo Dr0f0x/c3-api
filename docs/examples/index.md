@@ -174,18 +174,25 @@ sink. Log levels are read from `c3api.conf.json`, and the logs are written under
 [Source](https://github.com/Dr0f0x/c3-api/tree/main/examples/complete/todo) ·
 `c3c run todo-demo`
 
-A larger application that combines routing, nested groups, router/group/endpoint
-middleware, typed handlers, cookies, static files, and form binding.
+A complete in-memory Todo application combining nested route groups,
+middleware, typed handlers, cookie sessions, JSON binding and serialization,
+mutex-protected shared state, and a multi-page vanilla frontend. The demo users
+`alice` and `bob` both use the password `password123`; each user only sees their
+own seeded and created todos.
 
 - **Routes:**
-    - `GET /v1/example/{name}`
-    - `GET /v1/example/static/yay`
-    - `GET /v1/example/staticc/ctrl`
-    - `GET /staticc/ctrl`
-    - `GET /files/*`
-    - `POST /todo` with form-encoded todo data
-- **Files:** `main.c3`, `public/index.html`, `public/main.html`
-- The static frontend is available under `http://127.0.0.1:8080/files/`.
+    - `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/session`
+    - `GET /api/todos`, `POST /api/todos`
+    - `PUT /api/todos/{id}`, `PATCH /api/todos/{id}`, `DELETE /api/todos/{id}`
+    - `GET /` and the static files below it
+- **Files:** `main.c3` (composition, shared responses/middleware, routing),
+  `auth/` (user/session storage, middleware, handlers), `todo/` (owner-scoped
+  storage and handlers), `public/index.html` (session router),
+  `public/login.html` (login), `public/app.html` (todos),
+  `public/scripts/` (ES modules), `public/styles/` (split CSS),
+- The frontend starts at `http://127.0.0.1:8080/`, where `index.html` routes to
+  `/login.html` or `/app.html` based on session state. Data is stored only in
+  memory and resets when the server stops.
 
 ## See also
 

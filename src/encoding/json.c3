@@ -178,7 +178,7 @@ fn void? serialize_json_value(
 					serialize_string(stream, value)!;
 				$default:
 					var $Inner = TypeElement::inner;
-					return serialize_value{$Inner}(stream, ($Inner)value, indent, indent_depth);
+					return serialize_json_value{$Inner}(stream, ($Inner)value, indent, indent_depth);
 			$endswitch
 		$case ENUM:
 			io::fprintf(stream, `"%s"`, value.description)!;
@@ -214,7 +214,7 @@ fn void? serialize_slice(
 			if (pretty_print) stream.write_byte('\n')!;
 		}
 		if (pretty_print) write_indent(stream, indent, indent_depth + 1)!;
-		serialize_value{SliceType}(stream, element, indent, indent_depth + 1)!;
+		serialize_json_value{SliceType}(stream, element, indent, indent_depth + 1)!;
 	}
 	if (slice && pretty_print)
 	{

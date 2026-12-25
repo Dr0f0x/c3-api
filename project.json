@@ -110,7 +110,7 @@
     "todo-demo": {
       "type": "executable",
       "sources": [
-        "examples/complete/todo/main.c3"
+        "examples/complete/todo/**"
       ]
     }
   },

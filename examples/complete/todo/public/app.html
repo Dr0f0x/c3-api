@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Your todos · c3-api Todo Demo</title>
+    <meta name="description" content="Manage your in-memory todos with c3-api.">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles/tokens.css">
+    <link rel="stylesheet" href="./styles/base.css">
+    <link rel="stylesheet" href="./styles/app.css">
+    <script type="module" src="./scripts/todos.js"></script>
+</head>
+
+<body>
+    <div class="bg-orb orb-one" aria-hidden="true"></div>
+    <div class="bg-orb orb-two" aria-hidden="true"></div>
+
+    <header class="site-header">
+        <a class="brand" href="./app.html" aria-label="c3-api todo app">
+            <img src="./favicon.svg" alt="" width="40" height="40">
+            <span>c3-api todo</span>
+        </a>
+
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme">
+            <span class="theme-label">Theme</span>
+            <span id="theme-state" class="theme-state">Light</span>
+        </button>
+    </header>
+
+    <main class="container">
+        <section id="boot-view" class="card boot-card" role="status" aria-live="polite">
+            <p class="eyebrow">Loading</p>
+            <p id="boot-message" class="boot-message">Checking your session...</p>
+        </section>
+
+        <section id="app-view" class="view app-view" aria-label="Todo application" hidden>
+            <section class="card user-bar">
+                <div>
+                    <p class="eyebrow">Signed in</p>
+                    <h1 id="welcome-heading" class="welcome-heading">Welcome</h1>
+                </div>
+
+                <div class="user-controls">
+                    <div class="user-chip">
+                        <span id="user-avatar" class="avatar" aria-hidden="true">?</span>
+                        <span class="user-meta">
+                            <span id="user-display-name" class="user-display-name"></span>
+                            <span id="user-username" class="user-username"></span>
+                        </span>
+                    </div>
+                    <button id="logout-button" class="btn ghost" type="button">Sign out</button>
+                </div>
+            </section>
+
+            <div id="app-error" class="alert error" role="alert" hidden></div>
+
+            <section class="card list-card" aria-labelledby="todos-heading">
+                <div class="list-toolbar">
+                    <div class="section-heading">
+                        <p class="eyebrow">Your tasks</p>
+                        <h2 id="todos-heading">Todo list</h2>
+                    </div>
+
+                    <div class="list-controls">
+                        <div class="filters" role="group" aria-label="Filter todos">
+                            <button class="filter-button" type="button" data-filter="all"
+                                aria-pressed="true">
+                                All <span id="filter-all-count" class="filter-count">0</span>
+                            </button>
+                            <button class="filter-button" type="button" data-filter="active"
+                                aria-pressed="false">
+                                Active <span id="filter-active-count" class="filter-count">0</span>
+                            </button>
+                            <button class="filter-button" type="button" data-filter="completed"
+                                aria-pressed="false">
+                                Completed <span id="filter-completed-count" class="filter-count">0</span>
+                            </button>
+                        </div>
+
+                        <button id="open-create-modal" class="btn primary" type="button"
+                            aria-haspopup="dialog" aria-controls="create-modal">New todo</button>
+                    </div>
+                </div>
+
+                <div id="todo-error" class="alert error" role="alert" hidden></div>
+                <div id="list-message" class="list-message" role="status" aria-live="polite" hidden></div>
+                <ul id="todo-list" class="todo-list" aria-live="polite"></ul>
+            </section>
+        </section>
+    </main>
+
+    <dialog id="create-modal" class="modal" aria-labelledby="create-heading">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <div class="section-heading">
+                    <p class="eyebrow">New task</p>
+                    <h2 id="create-heading">Add a todo</h2>
+                </div>
+                <button id="create-close" class="modal-close" type="button"
+                    aria-label="Close new todo dialog">&times;</button>
+            </div>
+
+            <div id="create-error" class="alert error" role="alert" hidden></div>
+
+            <form id="create-form" class="form" novalidate>
+                <div class="field">
+                    <label for="todo-title">Title</label>
+                    <input id="todo-title" name="title" type="text" maxlength="120"
+                        placeholder="What needs to be done?" autocomplete="off" required>
+                </div>
+
+                <div class="field">
+                    <label for="todo-description">Description</label>
+                    <textarea id="todo-description" name="description" rows="3" maxlength="1000"
+                        placeholder="Optional details..."></textarea>
+                </div>
+
+                <div class="actions modal-actions">
+                    <button id="create-cancel" class="btn ghost" type="button">Cancel</button>
+                    <button id="create-submit" class="btn primary" type="submit">Add todo</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <footer class="site-footer">
+        <small>
+            In-memory demo: sessions and todos reset when the server restarts.
+            <a href="https://github.com/Dr0f0x/c3-api/tree/main/examples/complete/todo" target="_blank"
+                rel="noopener noreferrer">View example</a>
+        </small>
+    </footer>
+</body>
+
+</html>

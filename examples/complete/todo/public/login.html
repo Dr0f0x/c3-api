@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in · c3-api Todo Demo</title>
+    <meta name="description" content="Sign in to the in-memory Todo demo built with c3-api.">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles/tokens.css">
+    <link rel="stylesheet" href="./styles/base.css">
+    <link rel="stylesheet" href="./styles/login.css">
+    <script type="module" src="./scripts/login.js"></script>
+</head>
+
+<body>
+    <div class="bg-orb orb-one" aria-hidden="true"></div>
+    <div class="bg-orb orb-two" aria-hidden="true"></div>
+
+    <header class="site-header">
+        <a class="brand" href="./login.html" aria-label="c3-api todo sign in">
+            <img src="./favicon.svg" alt="" width="40" height="40">
+            <span>c3-api todo</span>
+        </a>
+
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme">
+            <span class="theme-label">Theme</span>
+            <span id="theme-state" class="theme-state">Light</span>
+        </button>
+    </header>
+
+    <main class="container">
+        <section class="view login-view" aria-labelledby="login-heading">
+            <div class="card login-card">
+                <p class="eyebrow">In-memory todo demo</p>
+                <h1 id="login-heading">Welcome back</h1>
+                <p class="lead">
+                    Sign in with a demo account to manage your own todo list. Everything is stored in
+                    memory and resets when the server restarts.
+                </p>
+
+                <div id="login-error" class="alert error" role="alert" hidden></div>
+
+                <form id="login-form" class="form" novalidate>
+                    <div class="field">
+                        <label for="login-username">Username</label>
+                        <input id="login-username" name="username" type="text" autocomplete="username"
+                            placeholder="alice" maxlength="64" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="login-password">Password</label>
+                        <input id="login-password" name="password" type="password"
+                            autocomplete="current-password" placeholder="password123" maxlength="128" required>
+                    </div>
+
+                    <div class="actions">
+                        <button id="login-submit" class="btn primary" type="submit">Sign in</button>
+                    </div>
+                </form>
+
+                <div class="demo-accounts">
+                    <p class="demo-title">Demo accounts</p>
+                    <div class="demo-grid">
+                        <button class="demo-account" type="button" data-demo-username="alice"
+                            data-demo-password="password123">
+                            <span class="demo-name">Alice Rivera</span>
+                            <span class="demo-credentials">alice / password123</span>
+                        </button>
+                        <button class="demo-account" type="button" data-demo-username="bob"
+                            data-demo-password="password123">
+                            <span class="demo-name">Bob Chen</span>
+                            <span class="demo-credentials">bob / password123</span>
+                        </button>
+                    </div>
+                    <p class="hint">Click a demo account to fill the form.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <small>
+            In-memory demo: sessions and todos reset when the server restarts.
+            <a href="https://github.com/Dr0f0x/c3-api/tree/main/examples/complete/todo" target="_blank"
+                rel="noopener noreferrer">View example</a>
+        </small>
+    </footer>
+</body>
+
+</html>

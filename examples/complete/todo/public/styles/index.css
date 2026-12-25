@@ -1,0 +1,30 @@
+.route-view {
+	padding-top: clamp(1rem, 6vh, 4rem);
+}
+
+.route-card {
+	width: min(100%, 500px);
+	margin-inline: auto;
+	padding: 2rem 1.25rem;
+	text-align: center;
+}
+
+.route-card h1 {
+	font-size: clamp(1.5rem, 1.5vw + 1rem, 2rem);
+	margin-bottom: 0.5rem;
+}
+
+.route-message {
+	margin: 0;
+	color: var(--text-muted);
+}
+
+.route-card .alert {
+	margin: 1rem 0 0;
+	text-align: left;
+}
+
+.route-card .actions {
+	margin-top: 1rem;
+	justify-content: center;
+}

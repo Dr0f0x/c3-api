@@ -21,6 +21,6 @@ These examples demonstrate individual c3-api features in isolation.
 
 These examples combine multiple c3-api features into larger applications.
 
-- [todo](complete/todo/) - Simple end-to-end todo web app example.
+- [todo](complete/todo/) - In-memory Todo app with cookie auth, JSON API, and a multi-page vanilla frontend.
 
 For framework setup and overview, see the [project README](../README.md).

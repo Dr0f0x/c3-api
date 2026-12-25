@@ -1,17 +1,53 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>C3 API</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Loading · c3-api Todo Demo</title>
+    <meta name="description" content="Check your session and continue to the in-memory Todo demo.">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles/tokens.css">
+    <link rel="stylesheet" href="./styles/base.css">
+    <link rel="stylesheet" href="./styles/index.css">
+    <script type="module" src="./scripts/index.js"></script>
 </head>
 
 <body>
-    <h1>C3 API Server</h1>
-    <p>Your server is running successfully.</p>
-    <p>This page is being served as a static file.</p>
+    <div class="bg-orb orb-one" aria-hidden="true"></div>
+    <div class="bg-orb orb-two" aria-hidden="true"></div>
+
+    <header class="site-header">
+        <a class="brand" href="./index.html" aria-label="c3-api todo">
+            <img src="./favicon.svg" alt="" width="40" height="40">
+            <span>c3-api todo</span>
+        </a>
+
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme">
+            <span class="theme-label">Theme</span>
+            <span id="theme-state" class="theme-state">Light</span>
+        </button>
+    </header>
+
+    <main class="container">
+        <section class="view route-view" aria-labelledby="route-heading">
+            <div class="card route-card">
+                <p class="eyebrow">In-memory todo demo</p>
+                <h1 id="route-heading">Loading</h1>
+                <p id="route-message" class="route-message" role="status" aria-live="polite">
+                    Checking your session...
+                </p>
+                <div id="route-error" class="alert error" role="alert" hidden></div>
+                <div id="route-actions" class="actions" hidden>
+                    <button id="route-retry" class="btn primary" type="button">Try again</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <small>In-memory demo: sessions and todos reset when the server restarts.</small>
+    </footer>
 </body>
 
 </html>
