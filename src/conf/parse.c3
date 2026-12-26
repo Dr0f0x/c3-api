@@ -20,8 +20,8 @@ fn LogLevel? parse_log_level(String str)
 	{
 		case "TRACE": return LogLevel.TRACE;
 		case "DEBUG": return LogLevel.DEBUG;
-		case "INFO": return LogLevel.INFO;
-		case "WARN": return LogLevel.WARN;
+		case "INFO":  return LogLevel.INFO;
+		case "WARN":  return LogLevel.WARN;
 		case "ERROR": return LogLevel.ERROR;
 		case "FATAL": return LogLevel.FATAL;
 		default:
@@ -35,7 +35,7 @@ fn ConcurrencyMode? parse_concurrency_mode(String str)
 {
 	switch (str)
 	{
-		case "THREAD_POOL": return ConcurrencyMode.THREAD_POOL;
+		case "THREAD_POOL":        return ConcurrencyMode.THREAD_POOL;
 		case "THREAD_PER_REQUEST": return ConcurrencyMode.THREAD_PER_REQUEST;
 		default:
 			return INVALID_CONCURRENCY_MODE~;

@@ -36,22 +36,23 @@ Not implemented / roadmap (see `README.md` and `docs/index.md`): asynchronous
 HTTP backend, HTTP/2, pluggable template rendering, and broader performance and
 test coverage. Do not assume these features exist.
 
-C3 toolchain baseline used by this repo: `c3c` 0.8.x (`langrev: "1"`), `c3fmt`,
+C3 toolchain baseline used by this repo: `c3c` 0.8.6+ (`langrev: "1"`,
+`source-lib` packaging, and custom registry/fetch support), `c3fmt`,
 Python 3.14+ with `uv` for tests/docs/benchmarks tooling.
 
 ## Repository layout
 
-| Path | Purpose |
-| --- | --- |
-| `src/` | Framework library sources (target `c3api`). |
-| `examples/` | Runnable example apps under `basic/` and `complete/todo/`. |
-| `tests/` | C3 unit tests (`tests/unit/`) and Python integration tests (`tests/integration/`). |
-| `docs/` | Zensical documentation site pages and theme overrides. |
-| `benchmarks/` | Routing benchmarks and CSV check scripts. |
-| `scripts/` | Docgen, version check, and license-header helpers (`.sh` + `.ps1`). |
-| `tools/pygments_c3/` | Local C3 Pygments lexer used for docs syntax highlighting. |
-| `.github/workflows/` | CI test, docs publish, and release packaging workflows. |
-| `project.json` / `manifest.json` | Build targets/tests and `.c3l` release package metadata. |
+| Path                 | Purpose                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| `src/`               | Framework library sources (target `c3api`).                                        |
+| `examples/`          | Runnable example apps under `basic/` and `complete/todo/`.                         |
+| `tests/`             | C3 unit tests (`tests/unit/`) and Python integration tests (`tests/integration/`). |
+| `docs/`              | Zensical documentation site pages and theme overrides.                             |
+| `benchmarks/`        | Routing benchmarks and CSV check scripts.                                          |
+| `scripts/`           | Docgen/version/license helpers (`.sh` + `.ps1`) and registry generator (`.py`). |
+| `tools/pygments_c3/` | Local C3 Pygments lexer used for docs syntax highlighting.                         |
+| `.github/workflows/` | CI test, docs publish, and release packaging workflows.                            |
+| `project.json`       | Build targets, tests, and source-library (`.c3l`) metadata.                        |
 
 Generated or local-only paths — never edit or commit them directly: `build/`,
 `out/`, `site/`, `docs.html`, `log/`, `*.conf.json` (including the local
@@ -79,10 +80,11 @@ same change:
 - **Tests**: add or update `tests/unit/**` and/or `tests/integration/**` to cover
   new or changed behavior.
 - **This guide**: update the maps below (`Source module map`, `Example app
-  modules`, `Features`, `Examples map`, `Documentation map`, `Testing map`) when
+modules`, `Features`, `Examples map`, `Documentation map`, `Testing map`) when
   source files, modules, examples, docs, or tests are added, renamed, or moved.
-- **Release/packaging files**: keep `project.json`, `manifest.json`, and
-  `pyproject.toml` consistent (versions, targets, packaged sources).
+- **Release/packaging files**: keep `project.json` and `pyproject.toml`
+  consistent (versions, targets, and sources); the `.c3l` manifest is generated
+  by `c3c` from `project.json`.
 
 If source code and a doc, example, test, or map disagree, treat it as a bug and
 fix all of them before finishing.
@@ -91,23 +93,23 @@ fix all of them before finishing.
 
 Run from the repository root.
 
-| Task | Command | Notes |
-| --- | --- | --- |
-| Build library | `c3c build c3api` | Outputs `build/c3api.a`. |
-| C3 unit tests | `c3c test c3api` | Runs `@test` functions under `tests/unit/` via `test-sources` in `project.json`. |
-| Python integration tests | `uv sync --locked && uv run pytest` | `uv run pytest` reads `pytest.ini`; tests live in `tests/integration/`. |
-| Example smoke tests | `uv run python tests/run_examples.py --quiet` | Starts every executable target in `project.json` for 5 seconds each. Port 8080 must be free; a running example server causes failures. |
-| Run one example | `c3c run <target>` | Targets are in `project.json`; defaults to `http://127.0.0.1:8080`. |
-| Format check | `c3fmt . --check` | `.c3fmt`: tabs, 120 columns, Allman braces, no trailing newline at EOF. |
-| Format fix | `c3fmt .` | Run after C3 edits. |
-| Build docs site | `uv run zensical build` | CI publish workflow uses `uv run zensical build --clean --strict`. Use `uv run zensical serve` for preview. |
-| Generate API reference | `bash scripts/c3_docgen.sh` | Runs `c3c docgen` over `src/**/*.c3` and emits `docs.html` (gitignored). |
-| Version sync check | `bash scripts/check_version.sh` | Ensures `project.json` and `pyproject.toml` versions match. |
-| Benchmarks | `c3c benchmark c3api-benchmarks` | Writes routing benchmark CSVs under `out/`. |
+| Task                     | Command                                                | Notes                                                                                                                                  |
+| ------------------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Build library            | `c3c build c3api`                                      | Outputs `build/c3api.c3l` (source-lib archive with generated manifest).                                                                |
+| C3 unit tests            | `c3c compile-test $(find src tests/unit -name '*.c3')` | `c3c test c3api` is rejected because `c3api` is a `source-lib` target; compiles `src/**` and `tests/unit/**` directly.                 |
+| Python integration tests | `uv sync --locked && uv run pytest`                    | `uv run pytest` reads `pytest.ini`; tests live in `tests/integration/`.                                                                |
+| Example smoke tests      | `uv run python tests/run_examples.py --quiet`          | Starts every executable target in `project.json` for 5 seconds each. Port 8080 must be free; a running example server causes failures. |
+| Run one example          | `c3c run <target>`                                     | Targets are in `project.json`; defaults to `http://127.0.0.1:8080`.                                                                    |
+| Format check             | `c3fmt . --check`                                      | `.c3fmt`: tabs, 120 columns, Allman braces, no trailing newline at EOF.                                                                |
+| Format fix               | `c3fmt .`                                              | Run after C3 edits.                                                                                                                    |
+| Build docs site          | `uv run zensical build`                                | CI publish workflow uses `uv run zensical build --clean --strict`. Use `uv run zensical serve` for preview.                            |
+| Generate API reference   | `bash scripts/c3_docgen.sh`                            | Runs `c3c docgen` over `src/**/*.c3` and emits `docs.html` (gitignored).                                                               |
+| Version sync check       | `bash scripts/check_version.sh`                        | Ensures `project.json` and `pyproject.toml` versions match.                                                                            |
+| Benchmarks               | `c3c benchmark c3api-benchmarks`                       | Writes routing benchmark CSVs under `out/`.                                                                                            |
 
 CI ordering in `.github/workflows/compile-and-test.yml`: version check, `c3fmt`
-check, `c3c build c3api`, `c3c test c3api`, `uv sync --locked`, example smoke
-run, `uv run pytest`.
+check, `c3c build c3api`, C3 unit tests (`c3c compile-test` over `src/**` and
+`tests/unit/**`), `uv sync --locked`, example smoke run, `uv run pytest`.
 
 ## Common failure modes
 
@@ -126,35 +128,35 @@ run, `uv run pytest`.
 
 ## Source module map
 
-All framework code is under `src/` (target `c3api`, static library). Module
+All framework code is under `src/` (target `c3api`, source library). Module
 names are declared inside files and do not always match file paths exactly.
 
-| Module / import path | Files | Responsibility |
-| --- | --- | --- |
-| `c3api` | `src/server.c3`, `src/middleware.c3`, `src/process.c3` | `Server` lifecycle/ownership, built-in CORS/logging middleware, per-connection request processing and keep-alive loop. `process.c3` and `middleware.c3` internals are `@private`. |
-| `c3api::context` | `src/context.c3` | `Context`, `HandlerContext`, `MiddlewareContext`, `ServerContext`; value storage; middleware pipeline setup/next. |
-| `c3api::routing` | `src/routing/common.c3`, `methods.c3`, `static.c3` | Routing faults, `RouteMethod` conversion, `print_routes`, `StaticFiles`/`StaticFile` and `serve_static*` methods. |
-| `c3api::routing::router` | `src/routing/router.c3` | `Router`, route/middleware registration macros (`get/post/put/patch/delete/head`, generic typed macro variants, `use`, `group`, `add_route`), route lookup. |
-| `c3api::routing::group` | `src/routing/group.c3` | `Group` wrapper over a route node; relative route/middleware registration, nested groups, static serving. |
-| `c3api::routing::handler` | `src/routing/handler.c3` | `HandleFunc`, `HandleFuncGen`, `RegisteredHandler`, `HandlerCollection`, built-in `e404`. |
-| `c3api::routing::middleware` | `src/routing/middleware.c3` | `MiddlewareFunc`, `MiddlewareFuncGen`, `RegisteredMiddleware`. |
-| `c3api::routing::internal` | `src/routing/internal.c3` | Route insertion/lookup internals, path segment matching, duplicate parameter checks. |
-| `c3api::routing::node` | `src/routing/node.c3` | `RouteNode` trie nodes and formatting. |
-| `c3api::http` | `src/http/common.c3`, `status.c3`, `verb.c3` | `HttpStatus`, `HttpVerb`, shared HTTP faults. |
-| `c3api::http::request` | `src/http/request.c3` | `HttpRequest` container plus `from_json`, `from_xml`, `from_form` helpers. |
-| `c3api::http::response` | `src/http/response.c3` | `HttpResponse` container plus `as_text`, `as_json`, `as_xml`, `as_form` helpers. |
-| `c3api::http::headers` | `src/http/headers.c3` | Case-insensitive `HttpHeaders` collection. |
-| `c3api::http::cookies` | `src/http/cookies.c3` | `HttpRequest.get_cookie`, `HttpResponse.set_cookie`/`delete_cookie`, `CookieOptions`, `SameSite`, durations. |
-| `c3api::http::args` | `src/http/path.c3` | `HttpPathParams` (`req.params`). Note module name differs from filename. |
-| `c3api::http::params` | `src/http/query.c3` | `HttpQueryParams` (`req.query`). Note module name differs from filename. |
-| `c3api::http::v1` | `src/http/v1/read.c3`, `src/http/v1/write.c3` | HTTP/1.1 request parsing and response writing. |
-| `c3api::encoding` | `src/encoding/binding.c3` | Struct binding from JSON/XML/form using field attributes. |
-| `c3api::encoding::json` | `src/encoding/json.c3` | JSON marshalling for structs/slices/typedefs and indentation. |
-| `c3api::encoding::xml` | `src/encoding/xml.c3` | XML parsing and marshalling. |
-| `c3api::encoding::form` | `src/encoding/form.c3` | Form/query parsing and form serialization, including nested dotted keys. |
-| `c3api::config` | `src/conf/config.c3`, `http.c3`, `cors.c3`, `concurrency.c3`, `logging.c3`, `parse.c3` | `Config` and nested config structs, defaults, file load/write, parsing fallbacks. |
-| `c3api::concurrency` | `src/concurrency/mode.c3`, `pool.c3`, `spawn.c3`, `threadpool.c3` | `ConcurrencyMode`, thread-pool dispatcher, per-request dispatcher, private thread pool implementation. |
-| `c3api::log` | `src/log/logger.c3`, `level.c3`, `field.c3`, `encode.c3`, `sink.c3`, `enable.c3` | `Logger` interface, `C3ApiLogger`, `LogLevel`, structured `Field` helpers, console/file sinks, encoders, enablers. |
+| Module / import path         | Files                                                                                  | Responsibility                                                                                                                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `c3api`                      | `src/server.c3`, `src/middleware.c3`, `src/process.c3`                                 | `Server` lifecycle/ownership, built-in CORS/logging middleware, per-connection request processing and keep-alive loop. `process.c3` and `middleware.c3` internals are `@private`. |
+| `c3api::context`             | `src/context.c3`                                                                       | `Context`, `HandlerContext`, `MiddlewareContext`, `ServerContext`; value storage; middleware pipeline setup/next.                                                                 |
+| `c3api::routing`             | `src/routing/common.c3`, `methods.c3`, `static.c3`                                     | Routing faults, `RouteMethod` conversion, `print_routes`, `StaticFiles`/`StaticFile` and `serve_static*` methods.                                                                 |
+| `c3api::routing::router`     | `src/routing/router.c3`                                                                | `Router`, route/middleware registration macros (`get/post/put/patch/delete/head`, generic typed macro variants, `use`, `group`, `add_route`), route lookup.                       |
+| `c3api::routing::group`      | `src/routing/group.c3`                                                                 | `Group` wrapper over a route node; relative route/middleware registration, nested groups, static serving.                                                                         |
+| `c3api::routing::handler`    | `src/routing/handler.c3`                                                               | `HandleFunc`, `HandleFuncGen`, `RegisteredHandler`, `HandlerCollection`, built-in `e404`.                                                                                         |
+| `c3api::routing::middleware` | `src/routing/middleware.c3`                                                            | `MiddlewareFunc`, `MiddlewareFuncGen`, `RegisteredMiddleware`.                                                                                                                    |
+| `c3api::routing::internal`   | `src/routing/internal.c3`                                                              | Route insertion/lookup internals, path segment matching, duplicate parameter checks.                                                                                              |
+| `c3api::routing::node`       | `src/routing/node.c3`                                                                  | `RouteNode` trie nodes and formatting.                                                                                                                                            |
+| `c3api::http`                | `src/http/common.c3`, `status.c3`, `verb.c3`                                           | `HttpStatus`, `HttpVerb`, shared HTTP faults.                                                                                                                                     |
+| `c3api::http::request`       | `src/http/request.c3`                                                                  | `HttpRequest` container plus `from_json`, `from_xml`, `from_form` helpers.                                                                                                        |
+| `c3api::http::response`      | `src/http/response.c3`                                                                 | `HttpResponse` container plus `as_text`, `as_json`, `as_xml`, `as_form` helpers.                                                                                                  |
+| `c3api::http::headers`       | `src/http/headers.c3`                                                                  | Case-insensitive `HttpHeaders` collection.                                                                                                                                        |
+| `c3api::http::cookies`       | `src/http/cookies.c3`                                                                  | `HttpRequest.get_cookie`, `HttpResponse.set_cookie`/`delete_cookie`, `CookieOptions`, `SameSite`, durations.                                                                      |
+| `c3api::http::args`          | `src/http/path.c3`                                                                     | `HttpPathParams` (`req.params`). Note module name differs from filename.                                                                                                          |
+| `c3api::http::params`        | `src/http/query.c3`                                                                    | `HttpQueryParams` (`req.query`). Note module name differs from filename.                                                                                                          |
+| `c3api::http::v1`            | `src/http/v1/read.c3`, `src/http/v1/write.c3`                                          | HTTP/1.1 request parsing and response writing.                                                                                                                                    |
+| `c3api::encoding`            | `src/encoding/binding.c3`                                                              | Struct binding from JSON/XML/form using field attributes.                                                                                                                         |
+| `c3api::encoding::json`      | `src/encoding/json.c3`                                                                 | JSON marshalling for structs/slices/typedefs and indentation.                                                                                                                     |
+| `c3api::encoding::xml`       | `src/encoding/xml.c3`                                                                  | XML parsing and marshalling.                                                                                                                                                      |
+| `c3api::encoding::form`      | `src/encoding/form.c3`                                                                 | Form/query parsing and form serialization, including nested dotted keys.                                                                                                          |
+| `c3api::config`              | `src/conf/config.c3`, `http.c3`, `cors.c3`, `concurrency.c3`, `logging.c3`, `parse.c3` | `Config` and nested config structs, defaults, file load/write, parsing fallbacks.                                                                                                 |
+| `c3api::concurrency`         | `src/concurrency/mode.c3`, `pool.c3`, `spawn.c3`, `threadpool.c3`                      | `ConcurrencyMode`, thread-pool dispatcher, per-request dispatcher, private thread pool implementation.                                                                            |
+| `c3api::log`                 | `src/log/logger.c3`, `level.c3`, `field.c3`, `encode.c3`, `sink.c3`, `enable.c3`       | `Logger` interface, `C3ApiLogger`, `LogLevel`, structured `Field` helpers, console/file sinks, encoders, enablers.                                                                |
 
 ### Request flow (framework internals)
 
@@ -179,25 +181,25 @@ Example apps consume the framework through `c3api` imports and define their own
 modules under `examples/`. The complete todo example (`examples/complete/todo`)
 splits into:
 
-| Module | Files | Responsibility |
-| --- | --- | --- |
-| `main` | `main.c3` | Composes `AuthStorage` and `TodoStorage`, seeds demo users/todos, defines shared `ErrorResponse`/`respond_error` and `no_store_middleware`, registers routes and static files. Do not introduce a monolithic `AppState` or separate `api` package. |
-| `auth` | `auth/storage.c3`, `auth/middleware.c3`, `auth/handlers.c3` | Mutex-protected in-memory users/sessions; `AuthStorage.auth_middleware`, login/logout/session handlers as type methods (`&self`). |
-| `todo` | `todo/storage.c3`, `todo/handlers.c3` | Mutex-protected in-memory, owner-scoped todo CRUD handlers as type methods (`&self`) returning caller-owned copies. |
+| Module | Files                                                       | Responsibility                                                                                                                                                                                                                                     |
+| ------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `main` | `main.c3`                                                   | Composes `AuthStorage` and `TodoStorage`, seeds demo users/todos, defines shared `ErrorResponse`/`respond_error` and `no_store_middleware`, registers routes and static files. Do not introduce a monolithic `AppState` or separate `api` package. |
+| `auth` | `auth/storage.c3`, `auth/middleware.c3`, `auth/handlers.c3` | Mutex-protected in-memory users/sessions; `AuthStorage.auth_middleware`, login/logout/session handlers as type methods (`&self`).                                                                                                                  |
+| `todo` | `todo/storage.c3`, `todo/handlers.c3`                       | Mutex-protected in-memory, owner-scoped todo CRUD handlers as type methods (`&self`) returning caller-owned copies.                                                                                                                                |
 
 ## Features: source, docs, examples, tests
 
-| Feature | Source modules | Docs | Examples | Tests |
-| --- | --- | --- | --- | --- |
-| Server lifecycle, request pipeline, config | `src/server.c3`, `src/process.c3`, `src/conf/*` | `docs/server.md`, `docs/quickstart.md`, `docs/configuration/*.md` | `minimal-demo`, all demos | `tests/integration/test_health.py` |
-| Routing, handlers, path/query parameters | `src/routing/*`, `src/http/path.c3`, `src/http/query.c3` | `docs/routing/http_methods.md`, `handlers.md`, `parameters.md`, `groups.md` | `handler-demo`, `group-demo`, `path-demo`, `query-demo` | `tests/unit/routing/router.c3`, `lookup.c3` |
-| Middleware, context, CORS | `src/context.c3`, `src/middleware.c3`, `src/routing/middleware.c3` | `docs/routing/middleware.md`, `docs/http/context.md`, `docs/configuration/cors.md` | `middleware-demo`, `group-demo`, `todo-demo` | `tests/unit/conf/cors.c3`, `tests/integration/test_context.py`, `test_cors.py` |
-| HTTP requests/responses/headers/status/verbs | `src/http/*.c3` (`request`, `response`, `headers`, `status`, `verb`, `common`), `src/http/v1/*` | `docs/http/request.md`, `response.md`, `headers.md` | all handler demos | `tests/unit/http/headers.c3`, `tests/integration/test_headers.py`, `test_health.py` |
-| Cookies | `src/http/cookies.c3` | `docs/http/cookies.md` | `cookie-demo`, `todo-demo` | `tests/unit/http/cookies.c3` |
-| Encoding (JSON/XML/forms) | `src/encoding/binding.c3`, `json.c3`, `xml.c3`, `form.c3` | `docs/http/encoding/binding.md`, `json.md`, `xml.md`, `forms.md` | `encoding-demo`, `todo-demo` | `tests/unit/encoding/json.c3` |
-| Static files | `src/routing/static.c3` | `docs/routing/static_files.md` | `static-demo`, `todo-demo` | covered indirectly by example smoke run |
-| Logging | `src/log/*.c3` | `docs/logging/logger.md`, `fields.md`, `sinks.md`, `docs/configuration/logging.md` | `logger-demo`; default server logging in all demos | example smoke run |
-| Complete example | `examples/complete/todo/**` | `docs/examples/index.md#todo-application`, `examples/complete/todo/README.md` | `todo-demo` | example smoke run; manual browser flow |
+| Feature                                      | Source modules                                                                                  | Docs                                                                               | Examples                                                | Tests                                                                               |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Server lifecycle, request pipeline, config   | `src/server.c3`, `src/process.c3`, `src/conf/*`                                                 | `docs/server.md`, `docs/quickstart.md`, `docs/configuration/*.md`                  | `minimal-demo`, all demos                               | `tests/integration/test_health.py`                                                  |
+| Routing, handlers, path/query parameters     | `src/routing/*`, `src/http/path.c3`, `src/http/query.c3`                                        | `docs/routing/http_methods.md`, `handlers.md`, `parameters.md`, `groups.md`        | `handler-demo`, `group-demo`, `path-demo`, `query-demo` | `tests/unit/routing/router.c3`, `lookup.c3`                                         |
+| Middleware, context, CORS                    | `src/context.c3`, `src/middleware.c3`, `src/routing/middleware.c3`                              | `docs/routing/middleware.md`, `docs/http/context.md`, `docs/configuration/cors.md` | `middleware-demo`, `group-demo`, `todo-demo`            | `tests/unit/conf/cors.c3`, `tests/integration/test_context.py`, `test_cors.py`      |
+| HTTP requests/responses/headers/status/verbs | `src/http/*.c3` (`request`, `response`, `headers`, `status`, `verb`, `common`), `src/http/v1/*` | `docs/http/request.md`, `response.md`, `headers.md`                                | all handler demos                                       | `tests/unit/http/headers.c3`, `tests/integration/test_headers.py`, `test_health.py` |
+| Cookies                                      | `src/http/cookies.c3`                                                                           | `docs/http/cookies.md`                                                             | `cookie-demo`, `todo-demo`                              | `tests/unit/http/cookies.c3`                                                        |
+| Encoding (JSON/XML/forms)                    | `src/encoding/binding.c3`, `json.c3`, `xml.c3`, `form.c3`                                       | `docs/http/encoding/binding.md`, `json.md`, `xml.md`, `forms.md`                   | `encoding-demo`, `todo-demo`                            | `tests/unit/encoding/json.c3`                                                       |
+| Static files                                 | `src/routing/static.c3`                                                                         | `docs/routing/static_files.md`                                                     | `static-demo`, `todo-demo`                              | covered indirectly by example smoke run                                             |
+| Logging                                      | `src/log/*.c3`                                                                                  | `docs/logging/logger.md`, `fields.md`, `sinks.md`, `docs/configuration/logging.md` | `logger-demo`; default server logging in all demos      | example smoke run                                                                   |
+| Complete example                             | `examples/complete/todo/**`                                                                     | `docs/examples/index.md#todo-application`, `examples/complete/todo/README.md`      | `todo-demo`                                             | example smoke run; manual browser flow                                              |
 
 ## Examples map
 
@@ -205,19 +207,19 @@ Every example is an executable target in `project.json`, has a README in its
 directory, and is cataloged in `docs/examples/index.md` (linked from
 `examples/README.md`).
 
-| Target | Source | Primary feature |
-| --- | --- | --- |
-| `minimal-demo` | `examples/basic/minimal/main.c3` | Smallest server + router setup |
-| `handler-demo` | `examples/basic/handlers/main.c3` | Free functions vs type-method handlers and generic registration |
-| `middleware-demo` | `examples/basic/middleware/main.c3` | Free-function and type-method middleware, context values |
-| `group-demo` | `examples/basic/group/main.c3` | Nested route groups and group middleware |
-| `path-demo` | `examples/basic/path/main.c3` | Path parameter capture and `req.params` |
-| `query-demo` | `examples/basic/query/main.c3` | Query parameters and validation |
-| `cookie-demo` | `examples/basic/cookies/main.c3`, `timeutil.c3` | Reading/setting cookies and durations |
-| `encoding-demo` | `examples/basic/encoding/main.c3` | JSON/XML/form binding and serialization |
-| `static-demo` | `examples/basic/static/main.c3`, `public/` | Static directory serving |
-| `logger-demo` | `examples/basic/logger/main.c3`, `rotating_file_sink.c3` | Custom sink and logger configuration |
-| `todo-demo` | `examples/complete/todo/**` | Complete application combining routing, middleware, auth, JSON API, static frontend |
+| Target            | Source                                                   | Primary feature                                                                     |
+| ----------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `minimal-demo`    | `examples/basic/minimal/main.c3`                         | Smallest server + router setup                                                      |
+| `handler-demo`    | `examples/basic/handlers/main.c3`                        | Free functions vs type-method handlers and generic registration                     |
+| `middleware-demo` | `examples/basic/middleware/main.c3`                      | Free-function and type-method middleware, context values                            |
+| `group-demo`      | `examples/basic/group/main.c3`                           | Nested route groups and group middleware                                            |
+| `path-demo`       | `examples/basic/path/main.c3`                            | Path parameter capture and `req.params`                                             |
+| `query-demo`      | `examples/basic/query/main.c3`                           | Query parameters and validation                                                     |
+| `cookie-demo`     | `examples/basic/cookies/main.c3`, `timeutil.c3`          | Reading/setting cookies and durations                                               |
+| `encoding-demo`   | `examples/basic/encoding/main.c3`                        | JSON/XML/form binding and serialization                                             |
+| `static-demo`     | `examples/basic/static/main.c3`, `public/`               | Static directory serving                                                            |
+| `logger-demo`     | `examples/basic/logger/main.c3`, `rotating_file_sink.c3` | Custom sink and logger configuration                                                |
+| `todo-demo`       | `examples/complete/todo/**`                              | Complete application combining routing, middleware, auth, JSON API, static frontend |
 
 `tests/run_examples.py` discovers executable targets directly from `project.json`
 and treats either a 5-second timeout (server still running) or exit code 0 as
@@ -297,18 +299,20 @@ auth/storage pattern to copy as-is.
 ## Testing map
 
 - **C3 unit tests**: `tests/unit/**/*.c3` with `@test` functions; run with
-  `c3c test c3api`. Current coverage: routing (`routing/router.c3`,
-  `routing/lookup.c3` including no-allocation lookup), headers, cookies, CORS
-  config parsing, JSON marshalling.
+  `c3c test` (`c3c test c3api` is
+  rejected for `source-lib` targets). Current coverage: routing
+  (`routing/router.c3`, `routing/lookup.c3` including no-allocation lookup),
+  headers, cookies, CORS config parsing, JSON marshalling.
 - **Python integration tests**: `tests/integration/test_*.py`, run with
-  `uv run pytest`. `conftest.py` packages `src/**/*.c3` + `manifest.json` into a
-  `c3api.c3l` archive, copies `tests/integration/test_app/` into a temp
-  workspace, builds the app against that package, picks a free port, and starts
-  it. Tests cover health, context reset across keep-alive, case-insensitive
-  headers, and CORS behavior. Fixtures include `server_url` and `custom_server`.
-  Each session builds a fresh `.c3l` from `src/`, so tests exercise the package
-  snapshot rather than the repo's `build/` output. Run one file or selection
-  with e.g. `uv run pytest tests/integration/test_cors.py -q` or
+  `uv run pytest`. `conftest.py` builds `c3api.c3l` from the `c3api`
+  source-lib target with `c3c build c3api --output-dir <temp>`, copies
+  `tests/integration/test_app/` into a temp workspace, builds the app against
+  that package, picks a free port, and starts it. Tests cover health, context
+  reset across keep-alive, case-insensitive headers, and CORS behavior. Fixtures
+  include `server_url` and `custom_server`. Each session builds a fresh `.c3l`
+  from `src/`, so tests exercise the package snapshot rather than the repo's
+  `build/` output. Run one file or selection with e.g.
+  `uv run pytest tests/integration/test_cors.py -q` or
   `uv run pytest -k <expr>`.
 - **Example smoke tests**: `tests/run_examples.py` exercises every executable
   target, including `todo-demo`; port 8080 must be free. `todo-demo`'s full
@@ -333,11 +337,11 @@ auth/storage pattern to copy as-is.
   - `group::post{T}(group, "/path", &T.handler, &instance)`
   - `router::use{T}(router, "/prefix", &T.middleware, &instance)`
   - `group::use{T}(group, "/prefix", &T.middleware, &instance)`
-  Free functions use `void* self = null` as the first handler/middleware
-  parameter. The non-generic APIs require a cast for type methods; prefer the
-  typed generic helpers. The complete todo example
-  (`examples/complete/todo/auth`, `examples/complete/todo/todo`) uses this
-  pattern for all `AuthStorage` and `TodoStorage` handlers/middleware.
+    Free functions use `void* self = null` as the first handler/middleware
+    parameter. The non-generic APIs require a cast for type methods; prefer the
+    typed generic helpers. The complete todo example
+    (`examples/complete/todo/auth`, `examples/complete/todo/todo`) uses this
+    pattern for all `AuthStorage` and `TodoStorage` handlers/middleware.
 - **Imports and qualifiers**: once imported, module symbols can be referenced
   unqualified (`AuthStorage`, `CurrentUser`), but the codebase often keeps module
   qualifiers for clarity (`router::Router`, `request::from_json`,
@@ -370,32 +374,52 @@ auth/storage pattern to copy as-is.
 
 ## Repository tooling and packaging
 
-- `project.json` defines `c3api` (static library, `test-sources: tests/**`),
-  `c3api-benchmarks` (benchmark target, `O2`), and all `*-demo` executable
-  targets. Add new example targets here.
-- `manifest.json` declares package metadata/targets for the `.c3l` release.
-- `.github/workflows/zip-and-release.yml` packages `src/` + `manifest.json` into
-  `c3api.c3l` by flattening source directories; keep module declarations as the
-  source of truth for namespaces and watch for same-basename collisions when
-  adding source files. Version comes from `project.json`.
+- `project.json` defines `c3api` (source library with `test-sources: tests/**`,
+  builds `build/c3api.c3l`), `c3api-benchmarks` (benchmark target, `O2`), and
+  all `*-demo` executable targets. Add new example targets here.
+- Source-library packaging uses the `source-lib` target type. `c3c build c3api`
+  generates `build/c3api.c3l` and its `manifest.json` from `project.json`
+  (version, authors, langrev, sources); `test-sources` are skipped from the
+  package. Paths under `src/` are preserved in the archive, so keep module
+  declarations as the source of truth for namespaces. `c3c test` does not accept
+  `source-lib` targets, so unit tests run via `c3c compile-test` over `src/**`
+  and `tests/unit/**`.
+- `.github/workflows/zip-and-release.yml` installs C3, builds `c3api.c3l` with
+  `c3c build c3api --override-project-version <version>`, publishes the immutable
+  GitHub release tag `c3api-v<version>` with asset `c3api.c3l`, and updates the
+  separate `registry` branch with `index.json` and `info/Dr0f0x/c3api`. The
+  workflow clones the `registry` branch when it exists or initializes it when
+  missing, and preserves previous version entries. No manual manifest or
+  flattening step is needed.
+- `scripts/generate_registry.py` reads `manifest.json` from the built `.c3l`
+  archive and generates vendor-compatible registry metadata (defaults:
+  `build/c3api.c3l` and `registry/`; override with `--c3l` and
+  `--registry-dir`). Consumers reference the registry inline in dependencies as
+  `https://raw.githubusercontent.com/Dr0f0x/c3-api/refs/heads/registry:Dr0f0x/c3api`,
+  or fetch directly with
+  `c3c --fetch-url https://raw.githubusercontent.com/Dr0f0x/c3-api/refs/heads/registry fetch Dr0f0x/c3api`.
+  Registry and `source-lib` support require `c3c` 0.8.6+.
 - `pyproject.toml` pins Python tooling (`zensical`, `pygments-c3`, `pytest`,
   `psutil`) and must keep its `version` synchronized with `project.json`
   (bump only for releases, not every change).
 - `scripts/` contains cross-platform PowerShell and Bash helpers for docgen,
-  version checking, and license headers.
+  version checking, and license headers, plus the registry metadata generator.
 - Node tooling is not used; frontend files are served directly by the
   example server. Do not add a build pipeline unless the task requires it.
 
 ## Change checklists
 
 - **Source file/module addition, rename, or move**: update `module`
-  declarations and flattened `.c3l` packaging collisions, refresh the maps in
-  this guide, and update any docs/examples that reference the affected files.
+  declarations, refresh the maps in this guide, and update any docs/examples
+  that reference the affected files. The `source-lib` target picks up
+  `src/**` automatically.
 - **Framework feature/behavior change**: update `src/<area>` (including doc
   comments), relevant `tests/unit/**` and/or `tests/integration/**`, the matching
   `docs/**` page(s), `README.md` (and `docs/index.md` where relevant), and any
   affected example/demo + README. Then run:
-  `c3c build c3api`, `c3c test c3api`, `uv sync --locked && uv run pytest`,
+  `c3c build c3api`,
+  `c3c test`,
+  `uv sync --locked && uv run pytest`,
   `uv run python tests/run_examples.py --quiet` (port 8080 free),
   `c3fmt . --check`, and `uv run zensical build`.
 - **Example change**: update its C3 sources/assets and `README.md`, keep
@@ -412,5 +436,6 @@ auth/storage pattern to copy as-is.
   the version for every change. When preparing a release, update the version in
   both `project.json` and `pyproject.toml`, then run
   `bash scripts/check_version.sh`. `.github/workflows/zip-and-release.yml`
-  packages `src/` + `manifest.json` into `c3api.c3l` using the version from
-  `project.json`.
+  builds `c3api.c3l` from the `c3api` source-lib target using the version from
+  `project.json`, publishes `c3api-v<version>` on GitHub Releases, and refreshes
+  the `registry` branch.

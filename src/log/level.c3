@@ -26,8 +26,8 @@ fn String LogLevel.to_constant_string(&self) @dynamic
 	{
 		case LogLevel.TRACE: return "TRACE";
 		case LogLevel.DEBUG: return "DEBUG";
-		case LogLevel.INFO: return "INFO";
-		case LogLevel.WARN: return "WARN";
+		case LogLevel.INFO:  return "INFO";
+		case LogLevel.WARN:  return "WARN";
 		case LogLevel.ERROR: return "ERROR";
 		case LogLevel.FATAL: return "FATAL";
 	}

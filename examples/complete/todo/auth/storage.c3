@@ -44,12 +44,7 @@ fn void AuthStorage.init(&self, Allocator allocator)
 <*
  Add a user to the in-memory user map.
 *>
-fn void AuthStorage.add_user(
-	&self,
-	String username,
-	String display_name,
-	String password
-)
+fn void AuthStorage.add_user(&self, String username, String display_name, String password)
 {
 	User user = {
 		.username = username.copy(self.allocator),
@@ -66,12 +61,7 @@ fn void AuthStorage.add_user(
 <*
  Verify credentials and return the matching user snapshot.
 *>
-fn CurrentUser? AuthStorage.authenticate(
-	&self,
-	Allocator allocator,
-	String username,
-	String password
-)
+fn CurrentUser? AuthStorage.authenticate(&self, Allocator allocator, String username, String password)
 {
 	CurrentUser user;
 	bool authenticated = false;
@@ -101,11 +91,7 @@ fn CurrentUser? AuthStorage.authenticate(
 <*
  Create a session token for a user and return a caller-owned copy.
 *>
-fn String AuthStorage.create_session(
-	&self,
-	Allocator allocator,
-	String username
-)
+fn String AuthStorage.create_session(&self, Allocator allocator, String username)
 {
 	String token = uuid::generate().to_string(allocator);
 
@@ -130,11 +116,7 @@ fn void AuthStorage.remove_session(&self, String token)
 <*
  Resolve a session token to the current user snapshot.
 *>
-fn CurrentUser? AuthStorage.resolve_session(
-	&self,
-	Allocator allocator,
-	String token
-)
+fn CurrentUser? AuthStorage.resolve_session(&self, Allocator allocator, String token)
 {
 	CurrentUser user;
 	bool authenticated = false;

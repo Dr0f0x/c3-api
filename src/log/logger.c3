@@ -107,8 +107,7 @@ interface Logger
 	fn void errorf(String format_msg, String struct_msg, Field ...fields);
 
 	<*
-	 Write a fatal-level formatted and structured message and terminate the
-	 process with exit code 1.
+	 Write a fatal-level formatted and structured message and terminate the process with exit code 1.
 
 	 @param [in] format_msg : "Format-string template for text output"
 	 @param [in] struct_msg : "Structured message value for JSON output"

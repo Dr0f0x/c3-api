@@ -74,7 +74,6 @@ fn void? bind_json_object(Allocator allocator, Type* value, Object* json)<Type> 
 	bool required;
 
 	$foreach $member : Type::members:
-
 		{
 			$if $member.name != "":
 				$if $member.has_tag("json"):
@@ -169,7 +168,6 @@ fn void? bind_xml_object(Allocator allocator, Type* value, Object* xml_obj)<Type
 	bool required;
 
 	$foreach $member : Type::members:
-
 		{
 			$if $member.name != "":
 				$if $member.has_tag("xml"):
@@ -286,7 +284,6 @@ fn void? bind_form_object(Allocator allocator, Type* value, Object* form_obj)<Ty
 	bool required;
 
 	$foreach $member : Type::members:
-
 		{
 			$if $member.name != "":
 				$if $member.has_tag("form"):

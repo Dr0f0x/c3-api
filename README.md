@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/license-MIT-blue">
 </p>
 
-**c3-api** is a lightweight HTTP web framework for C3, inspired by Go's [Gin](https://github.com/gin-gonic/gin) and Node.js [Express](https://github.com/expressjs/express/). With extensive support for routing, middleware and request handling, c3-api focuses on simplicity, performance, and developer productivity while staying lightweight and easy to use. The framework is highly configurable, allowing fine-grained control over server behavior such as concurrency models, keep-alive settings, timeouts, and other networking options.
+**c3-api** is a lightweight HTTP web framework for C3, inspired by Go's [Gin](https://github.com/gin-gonic/gin) and Node.js [Express](https://github.com/expressjs/express/). With extensive support for routing, middleware and request handling, c3-api focuses on simplicity, performance, and developer productivity while staying lightweight and easy to use. The framework is highly configurable, allowing fine-grained control over server behavior such as concurrency models, keep-alive settings, timeouts, and other networking options. See the [official documentation](https://dr0f0x.github.io/c3-api/mkdocs/) for guides, configuration reference, and API documentation.
 
 This project originally started as a fork of the original [c3-api](https://github.com/velikoss/c3-api), which is why it retains the same name. However while adding the new features and changing the API to match Gin and Express, I found myself essentially rewriting everything and thus made it an independent project.
 
@@ -41,6 +41,38 @@ This project originally started as a fork of the original [c3-api](https://githu
 - [License](#license)
 
 ## Installation
+
+c3-api publishes C3 registry metadata on the [`registry` branch](https://github.com/Dr0f0x/c3-api/tree/registry) and attaches versioned `c3api.c3l` archives to [GitHub Releases](https://github.com/Dr0f0x/c3-api/releases).
+
+### From the C3 registry
+
+Registry fetching requires `c3c` 0.8.6 or newer.
+
+Fetch c3-api directly without editing `project.json` first:
+
+```bash
+c3c --fetch-url https://raw.githubusercontent.com/Dr0f0x/c3-api/refs/heads/registry fetch Dr0f0x/c3api
+```
+
+Inside a project this installs into the first dependency search path (`lib/`) and adds `c3api` to `dependencies`; outside a project it downloads into `c3api.c3l/` in the current directory. Pin a version with `Dr0f0x/c3api@0.1.0` if needed.
+
+Alternatively, add the c3-api registry entry directly to `project.json`:
+
+```json
+{
+  "dependencies": [
+    "https://raw.githubusercontent.com/Dr0f0x/c3-api/refs/heads/registry:Dr0f0x/c3api"
+  ]
+}
+```
+
+Then fetch it into your project's `lib/` directory:
+
+```bash
+c3c project fetch c3api
+```
+
+### Manual download
 
 - Download latest `c3api.c3l` from [Releases](https://github.com/Dr0f0x/c3-api/releases)
 - Move the file to your projects `lib/` folder
@@ -475,12 +507,12 @@ Simple examples for both `docker` and `docker-compose` are available in the root
 - [Dockerfile](Dockerfile)
 - [docker-compose.yml](docker-compose.yml)
 
-## 🚧 Roadmap
+## Roadmap
 
 Here are some planned features and improvements for the `c3-api` project:
 
 - [ ] **Testing**: Robust test suite in c3 for unit tests and with python for integration tests.
-- [ ] **Documentation**: Improve documentation with detailed examples and usage guides (e.g. the Zensical site).
+- [-] **Documentation**: Improve documentation with detailed examples and usage guides (e.g. the Zensical site).
 - [ ] **Pipeline**: Pipeline to build and test the library, including performance and memory leak tests
 - [ ] **Async Http Backend**: Needed for adequate performance, probably rely on libuv and its [c3 types](https://github.com/velikoss/libuv.c3l) for this
 - [ ] **Http 2.0**: Full support for the different encoding, as well as features like multiplexing

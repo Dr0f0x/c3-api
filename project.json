@@ -21,6 +21,9 @@
   "sources": [
     "src/**"
   ],
+  "test-sources": [
+    "tests/**"
+  ],
   // C sources if the project also compiles C sources
   // relative to the project file.
   // "c-sources": [ "csource/**" ],
@@ -31,12 +34,9 @@
   // "target": "windows-x64",
   // Targets.
   "targets": {
-    // library
+    // source library package (builds build/c3api.c3l)
     "c3api": {
-      "type": "static-lib",
-      "test-sources": [
-        "tests/**"
-      ]
+      "type": "source-lib"
     },
     // benchmark target run with c3c benchmark 'benchmarks'
     "c3api-benchmarks": {

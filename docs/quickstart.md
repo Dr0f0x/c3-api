@@ -1,11 +1,11 @@
 # Quickstart
 
-This guide takes you from an empty C3 project to a running c3-api server. It should 
+This guide takes you from an empty C3 project to a running c3-api server. It should
 only take a few minutes.
 
 ## Prerequisites
 
-- A C3 compiler (`c3c`) available on your `PATH`. See [c3-lang.org](https://c3-lang.org) for installation instructions.
+- A C3 compiler (`c3c`) available on your `PATH` ( **0.8.6 or newer** required for source libraries and registry fetching). See [c3-lang.org](https://c3-lang.org) for installation instructions.
 - Basic familiarity with C3 modules and functions.
 
 ## Create a project
@@ -20,6 +20,36 @@ cd hello-c3-api
 This creates a project with `src/main.c3` and a `lib/` directory for dependencies.
 
 ## Add c3-api
+
+=== "C3 registry"
+
+    Registry fetching requires `c3c` 0.8.6 or newer.
+
+    Fetch c3-api directly without editing `project.json` first:
+
+    ```bash
+    c3c --fetch-url https://raw.githubusercontent.com/Dr0f0x/c3-api/refs/heads/registry fetch Dr0f0x/c3api
+    ```
+
+    Inside a project this installs into the first dependency search path (`lib/`) and adds `c3api` to `dependencies`; outside a project it downloads into `c3api.c3l/` in the current directory. Pin a version with `Dr0f0x/c3api@0.1.0` if needed.
+
+    Alternatively, add the c3-api registry entry directly to `project.json`:
+
+    ```json
+    {
+      "dependencies": [
+        "https://raw.githubusercontent.com/Dr0f0x/c3-api/refs/heads/registry:Dr0f0x/c3api"
+      ]
+    }
+    ```
+
+    Then fetch it into the project's `lib/` directory:
+
+    ```bash
+    c3c project fetch Dr0f0x/c3api
+    ```
+
+    `dependency-search-paths` already includes `lib` for projects created with `c3c init`.
 
 === "Packaged library"
 
@@ -38,11 +68,11 @@ This creates a project with `src/main.c3` and a `lib/` directory for dependencie
 
     !!! note "No packaged build available?"
 
-        The Releases page is the intended installation path. If there is no `c3api.c3l` asset yet, you can still explore the framework by building the bundled examples from a source checkout.
+        The Releases page and C3 registry are the intended installation paths. If no `c3api.c3l` asset or registry entry exists yet, you can still explore the framework by building the bundled examples from a source checkout.
 
 === "Source checkout (contributors)"
 
-    To work on c3-api itself or try the bundled examples, clone the repository and build the library:
+    To work on c3-api itself or try the bundled examples, clone the repository and build the source library package:
 
     ```bash
     git clone https://github.com/Dr0f0x/c3-api.git
@@ -50,7 +80,7 @@ This creates a project with `src/main.c3` and a `lib/` directory for dependencie
     c3c build c3api
     ```
 
-    Then run the minimal example:
+    This writes `build/c3api.c3l` with a generated manifest, ready to place in another project's `lib/` directory. Then run the minimal example:
 
     ```bash
     c3c run minimal-demo
@@ -120,13 +150,13 @@ fn int main(String[] args)
 
 Every route handler receives the same parameters:
 
-| Parameter | Purpose |
-| --- | --- |
-| `self` | Optional instance pointer for type-method handlers. `null` for regular functions. |
-| `allocator` | Request-scoped allocator, valid until request processing completes. |
-| `ctx` | Shared request context for passing data between middleware and handlers. |
-| `req` | The parsed request: method, URI, headers, query parameters, path parameters, and body. |
-| `res` | The response to populate with a status code, headers, and body. |
+| Parameter   | Purpose                                                                                |
+| ----------- | -------------------------------------------------------------------------------------- |
+| `self`      | Optional instance pointer for type-method handlers. `null` for regular functions.      |
+| `allocator` | Request-scoped allocator, valid until request processing completes.                    |
+| `ctx`       | Shared request context for passing data between middleware and handlers.               |
+| `req`       | The parsed request: method, URI, headers, query parameters, path parameters, and body. |
+| `res`       | The response to populate with a status code, headers, and body.                        |
 
 ## Run the server
 

@@ -48,14 +48,7 @@ fn Todo copy_todo(Todo todo, Allocator allocator) @private
 <*
  Create and store a todo for the given owner.
 *>
-fn Todo TodoStorage.create(
-	&self,
-	Allocator allocator,
-	String owner,
-	String title,
-	String description,
-	bool completed
-)
+fn Todo TodoStorage.create(&self, Allocator allocator, String owner, String title, String description, bool completed)
 {
 	Todo stored;
 	self.mutex.@in_lock()
@@ -137,13 +130,7 @@ fn Todo? TodoStorage.replace(
 <*
  Update a todo's completion state when it belongs to the given owner.
 *>
-fn Todo? TodoStorage.set_completed(
-	&self,
-	Allocator allocator,
-	String owner,
-	String id,
-	bool completed
-)
+fn Todo? TodoStorage.set_completed(&self, Allocator allocator, String owner, String id, bool completed)
 {
 	Todo updated;
 	bool found = false;

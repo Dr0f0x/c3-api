@@ -31,15 +31,33 @@ The framework follows the ideas that make Gin and Express pleasant to use — co
 
 ## Installation
 
-Download `c3api.c3l` from the [Releases page](https://github.com/Dr0f0x/c3-api/releases), place it in your project's `lib/` directory, and add `c3api` to your dependencies:
+c3-api publishes its C3 registry metadata on the [`registry` branch](https://github.com/Dr0f0x/c3-api/tree/registry) and attaches versioned `c3api.c3l` archives to [GitHub Releases](https://github.com/Dr0f0x/c3-api/releases). Registry fetching requires `c3c` 0.8.6 or newer.
+
+Fetch c3-api directly without editing `project.json` first:
+
+```bash
+c3c --fetch-url https://raw.githubusercontent.com/Dr0f0x/c3-api/refs/heads/registry fetch Dr0f0x/c3api
+```
+
+Inside a project this installs into the first dependency search path (`lib/`) and adds `c3api` to `dependencies`; outside a project it downloads into `c3api.c3l/` in the current directory. Pin a version with `Dr0f0x/c3api@0.1.0` if needed.
+
+Alternatively, add the c3-api registry entry directly to `project.json`:
 
 ```json
 {
-  "dependencies": ["c3api"]
+  "dependencies": [
+    "https://raw.githubusercontent.com/Dr0f0x/c3-api/refs/heads/registry:Dr0f0x/c3api"
+  ]
 }
 ```
 
-That is the whole setup, as long as `lib/` is in your project's `dependency-search-paths`. See the [quickstart](quickstart.md) for a complete first project and the [configuration overview](configuration/overview.md) for server settings.
+Then fetch it into your project's `lib/` directory:
+
+```bash
+c3c project fetch 3api
+```
+
+Alternatively, download `c3api.c3l` from the [Releases page](https://github.com/Dr0f0x/c3-api/releases), place it in `lib/`, and add `c3api` to your dependencies. As long as `lib/` is in your project's `dependency-search-paths`, that is the whole setup. See the [quickstart](quickstart.md) for a complete first project and the [configuration overview](configuration/overview.md) for server settings.
 
 ## A taste of c3-api
 
@@ -87,53 +105,53 @@ c3c run hello-c3-api
 
 <div class="grid cards" markdown>
 
--   __Quickstart__
+- **Quickstart**
 
-    ---
+  ***
 
-    Install the library, create a server, and register your first route.
+  Install the library, create a server, and register your first route.
 
-    [Get started](quickstart.md)
+  [Get started](quickstart.md)
 
--   __Routing__
+- **Routing**
 
-    ---
+  ***
 
-    HTTP methods, path and query parameters, middleware, groups, and static files.
+  HTTP methods, path and query parameters, middleware, groups, and static files.
 
-    [Routing guide](routing/http_methods.md)
+  [Routing guide](routing/http_methods.md)
 
--   __Requests & Responses__
+- **Requests & Responses**
 
-    ---
+  ***
 
-    Inspect requests, build responses, and bind data as JSON, XML, or forms.
+  Inspect requests, build responses, and bind data as JSON, XML, or forms.
 
-    [Request & response](http/request.md)
+  [Request & response](http/request.md)
 
--   __Configuration__
+- **Configuration**
 
-    ---
+  ***
 
-    Configure the server, CORS, concurrency, logging, and HTTP behaviour.
+  Configure the server, CORS, concurrency, logging, and HTTP behaviour.
 
-    [Configuration](configuration/overview.md)
+  [Configuration](configuration/overview.md)
 
--   __Examples__
+- **Examples**
 
-    ---
+  ***
 
-    Runnable examples for individual features and a complete todo application.
+  Runnable examples for individual features and a complete todo application.
 
-    [Browse examples](examples/index.md)
+  [Browse examples](examples/index.md)
 
--   __API Reference__
+- **API Reference**
 
-    ---
+  ***
 
-    Complete API documentation generated from the C3 sources.
+  Complete API documentation generated from the C3 sources.
 
-    [Open API reference](https://dr0f0x.github.io/c3-api/api-reference/)
+  [Open API reference](https://dr0f0x.github.io/c3-api/api-reference/)
 
 </div>
 

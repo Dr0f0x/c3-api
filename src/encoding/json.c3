@@ -246,7 +246,7 @@ macro void? serialize_string(OutStream stream, String string) @private
 		}
 		switch (c)
 		{
-			case '"': write(stream, `\"`)!;
+			case '"':  write(stream, `\"`)!;
 			case '\\': write(stream, `\\`)!;
 			case '\b': write(stream, `\b`)!;
 			case '\f': write(stream, `\f`)!;
