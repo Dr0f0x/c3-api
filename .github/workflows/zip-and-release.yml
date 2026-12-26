@@ -71,6 +71,14 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Create registry app token
+        id: registry-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.REGISTRY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.REGISTRY_APP_PRIVATE_KEY }}
+          permission-contents: write
         
       - name: Determine Tag Version
         id: determine_tag
@@ -86,7 +94,7 @@ jobs:
 
       - name: Create GitHub Release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.registry-token.outputs.token }}
           VERSION: ${{ needs.package.outputs.version }}
         run: |
           if gh release view "$TAG_VERSION" >/dev/null 2>&1; then
@@ -100,10 +108,12 @@ jobs:
 
       - name: Checkout or initialize registry branch
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.registry-token.outputs.token }}
         run: |
           registry_url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
           rm -rf registry_branch
+
           if git ls-remote --exit-code --heads "$registry_url" registry >/dev/null 2>&1; then
             git clone --depth 1 --branch registry "$registry_url" registry_branch
           else
