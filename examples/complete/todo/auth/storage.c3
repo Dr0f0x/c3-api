@@ -1,6 +1,3 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Dr0f0x
-
 module auth;
 
 import std::collections::map;

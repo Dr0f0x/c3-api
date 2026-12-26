@@ -1,6 +1,3 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2026 Dr0f0x
-
 module main;
 
 import std::io::path;
