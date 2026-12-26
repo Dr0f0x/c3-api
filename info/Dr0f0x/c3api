@@ -1,0 +1,15 @@
+{
+  "library": "Dr0f0x/c3api",
+  "description": "",
+  "latest": "0.1.0",
+  "updated": "2026-12-26T22:25:44.437537+00:00",
+  "tags": [],
+  "versions": {
+    "0.1.0": {
+      "url": "https://github.com/Dr0f0x/c3-api/releases/download/c3api-v0.1.0/c3api.c3l",
+      "checksum": "sha256:35fe4a82271b63e1365e7ba4b32aca47d197b746ea04a7d0f0992ce3cac09610",
+      "size": 81739,
+      "published": "2026-12-26T22:25:44.437537+00:00"
+    }
+  }
+}
