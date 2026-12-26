@@ -21,12 +21,7 @@ struct ErrorResponse
 	String error;
 }
 
-fn void respond_error(
-	HttpResponse* res,
-	Allocator allocator,
-	HttpStatus status,
-	String message
-)
+fn void respond_error(HttpResponse* res, Allocator allocator, HttpStatus status, String message)
 {
 	ErrorResponse body = { .error = message };
 	res.status = status;
@@ -57,41 +52,11 @@ fn int main(String[] args)
 
 	TodoStorage todo_storage;
 	todo_storage.init(mem);
-	todo_storage.create(
-		mem,
-		"alice",
-		"Review API routes",
-		"Check the todo endpoints and cookie auth flow.",
-		false
-	);
-	todo_storage.create(
-		mem,
-		"alice",
-		"Write frontend styles",
-		"Match the c3-api static example palette.",
-		true
-	);
-	todo_storage.create(
-		mem,
-		"alice",
-		"Ship the demo",
-		"Run through login, create, edit, toggle, and delete.",
-		false
-	);
-	todo_storage.create(
-		mem,
-		"bob",
-		"Prepare release notes",
-		"Summarize cookie sessions and the todo example.",
-		false
-	);
-	todo_storage.create(
-		mem,
-		"bob",
-		"Clean up docs",
-		"Update example references and route tables.",
-		true
-	);
+	todo_storage.create(mem, "alice", "Review API routes", "Check the todo endpoints and cookie auth flow.", false);
+	todo_storage.create(mem, "alice", "Write frontend styles", "Match the c3-api static example palette.", true);
+	todo_storage.create(mem, "alice", "Ship the demo", "Run through login, create, edit, toggle, and delete.", false);
+	todo_storage.create(mem, "bob", "Prepare release notes", "Summarize cookie sessions and the todo example.", false);
+	todo_storage.create(mem, "bob", "Clean up docs", "Update example references and route tables.", true);
 
 	c3api::Server server;
 	server.init(tmem)!!;
@@ -102,63 +67,18 @@ fn int main(String[] args)
 	group::Group* api_group = router.group(mem, "/api");
 	api_group.use("/", &no_store_middleware);
 
-	group::post{AuthStorage}(
-		api_group,
-		"/auth/login",
-		&AuthStorage.login_handler,
-		&auth_storage
-	);
-	group::post{AuthStorage}(
-		api_group,
-		"/auth/logout",
-		&AuthStorage.logout_handler,
-		&auth_storage
-	);
-	group::use{AuthStorage}(
-		api_group,
-		"/auth/session",
-		&AuthStorage.auth_middleware,
-		&auth_storage
-	);
-	group::get{AuthStorage}(
-		api_group,
-		"/auth/session",
-		&AuthStorage.session_handler,
-		&auth_storage
-	);
+	group::post{AuthStorage}(api_group, "/auth/login", &AuthStorage.login_handler, &auth_storage);
+	group::post{AuthStorage}(api_group, "/auth/logout", &AuthStorage.logout_handler, &auth_storage);
+	group::use{AuthStorage}(api_group, "/auth/session", &AuthStorage.auth_middleware, &auth_storage);
+	group::get{AuthStorage}(api_group, "/auth/session", &AuthStorage.session_handler, &auth_storage);
 
 	group::Group* todos = api_group.group(mem, "/todos");
 	group::use{AuthStorage}(todos, "/", &AuthStorage.auth_middleware, &auth_storage);
-	group::get{TodoStorage}(
-		todos,
-		"/",
-		&TodoStorage.list_todos_handler,
-		&todo_storage
-	);
-	group::post{TodoStorage}(
-		todos,
-		"/",
-		&TodoStorage.create_todo_handler,
-		&todo_storage
-	);
-	group::put{TodoStorage}(
-		todos,
-		"/{id}",
-		&TodoStorage.update_todo_handler,
-		&todo_storage
-	);
-	group::patch{TodoStorage}(
-		todos,
-		"/{id}",
-		&TodoStorage.patch_todo_handler,
-		&todo_storage
-	);
-	group::delete{TodoStorage}(
-		todos,
-		"/{id}",
-		&TodoStorage.delete_todo_handler,
-		&todo_storage
-	);
+	group::get{TodoStorage}(todos, "/", &TodoStorage.list_todos_handler, &todo_storage);
+	group::post{TodoStorage}(todos, "/", &TodoStorage.create_todo_handler, &todo_storage);
+	group::put{TodoStorage}(todos, "/{id}", &TodoStorage.update_todo_handler, &todo_storage);
+	group::patch{TodoStorage}(todos, "/{id}", &TodoStorage.patch_todo_handler, &todo_storage);
+	group::delete{TodoStorage}(todos, "/{id}", &TodoStorage.delete_todo_handler, &todo_storage);
 
 	Path cwd = path::tcwd()!!;
 	Path dir = cwd.tappend("examples/complete/todo/public")!!;

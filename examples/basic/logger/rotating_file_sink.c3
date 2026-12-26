@@ -151,10 +151,10 @@ fn bool? RotatingFileSink.try_reuse_existing(&self)
 		}
 
 		// The generated timestamp is lexically sortable:
-		// 
+		//
 		// 2026-08-11_210000
 		// 2026-08-11_220000
-		// 
+		//
 		// so sorting by filename gives chronological order
 		sort::quicksort(&existing, &compare_paths);
 

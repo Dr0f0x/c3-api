@@ -45,7 +45,7 @@ fn int main(String[] args)
 	logger.add_sink(&console_sink, log::min_level_enabler(config.logging.console.min_level));
 
 	// Create and register the rotating file logging sink.
-	// 
+	//
 	// Logs are written to timestamped files based on the supplied
 	// base path. A maximum of three files are retained and each
 	// file can grow to a maximum of 500 bytes before rotation.

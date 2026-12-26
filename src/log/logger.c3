@@ -108,7 +108,7 @@ interface Logger
 
 	<*
 	 Write a fatal-level formatted and structured message and terminate the
-	 process with exit code 1.
+	  process with exit code 1.
 
 	 @param [in] format_msg : "Format-string template for text output"
 	 @param [in] struct_msg : "Structured message value for JSON output"

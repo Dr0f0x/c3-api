@@ -60,12 +60,12 @@ fn RouteMethod? route_method_from_http_verb(HttpVerb verb)
 {
 	switch (verb)
 	{
-		case HttpVerb.GET: return RouteMethod.GET;
-		case HttpVerb.PATCH: return RouteMethod.PATCH;
-		case HttpVerb.POST: return RouteMethod.POST;
-		case HttpVerb.PUT: return RouteMethod.PUT;
+		case HttpVerb.GET:    return RouteMethod.GET;
+		case HttpVerb.PATCH:  return RouteMethod.PATCH;
+		case HttpVerb.POST:   return RouteMethod.POST;
+		case HttpVerb.PUT:    return RouteMethod.PUT;
 		case HttpVerb.DELETE: return RouteMethod.DELETE;
-		case HttpVerb.HEAD: return RouteMethod.HEAD;
+		case HttpVerb.HEAD:   return RouteMethod.HEAD;
 
 		default:
 			return UNSUPPORTED_HTTP_VERB~;

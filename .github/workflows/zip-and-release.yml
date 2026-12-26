@@ -10,7 +10,7 @@ on:
 
 jobs:
 
-  package-and-zip:
+  package:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: true
@@ -19,6 +19,17 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install C3
+        run: |
+          curl -L https://github.com/c3lang/c3c/releases/latest/download/c3-linux-static.tar.gz -o c3.tar.gz
+          mkdir c3
+          tar -xzf c3.tar.gz -C c3 --strip-components=1
+          sudo mv c3 /opt/c3
+
+          sudo ln -s /opt/c3/c3c /usr/local/bin/c3c
+
+          c3c --version
 
       - name: Determine Version
         id: version
@@ -39,28 +50,21 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Move files to src directory
+      - name: Build source library
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          find src -type f -mindepth 2 -exec mv {} src/ \;
-          find src -type d -empty -delete
+          c3c build c3api --override-project-version "$VERSION"
 
-      - name: Copy manifest.json into src
-        run: cp manifest.json src/manifest.json
-
-      - name: Zip src contents to top-level c3api.c3l
-        run: |
-          cd src
-          zip -r ../c3api.c3l ./*
-
-      - name: Upload zip artifact
+      - name: Upload library artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: src-zip
-          path: c3api.c3l
+          name: c3api-c3l
+          path: build/c3api.c3l
 
   release:
     runs-on: ubuntu-latest
-    needs: [package-and-zip]
+    needs: [package]
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
@@ -71,20 +75,58 @@ jobs:
       - name: Determine Tag Version
         id: determine_tag
         env:
-          VERSION: ${{ needs.package-and-zip.outputs.version }}
+          VERSION: ${{ needs.package.outputs.version }}
         run: |
-          echo "TAG_VERSION=v$VERSION" >> "$GITHUB_ENV"
+          echo "TAG_VERSION=c3api-v$VERSION" >> "$GITHUB_ENV"
 
-      - name: Download zip artifact
+      - name: Download library artifact
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: src-zip
+          name: c3api-c3l
 
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.package.outputs.version }}
         run: |
-          gh release create "$TAG_VERSION" c3api.c3l \
-            --target "$GITHUB_SHA" \
-            --title "Release $TAG_VERSION" \
-            --notes ""
+          if gh release view "$TAG_VERSION" >/dev/null 2>&1; then
+            echo "Release $TAG_VERSION already exists. Preserving immutable release."
+          else
+            gh release create "$TAG_VERSION" "c3api.c3l#c3api.c3l" \
+              --target "$GITHUB_SHA" \
+              --title "c3api $VERSION" \
+              --notes "Automated release for c3api $VERSION"
+          fi
+
+      - name: Checkout or initialize registry branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          registry_url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf registry_branch
+          if git ls-remote --exit-code --heads "$registry_url" registry >/dev/null 2>&1; then
+            git clone --depth 1 --branch registry "$registry_url" registry_branch
+          else
+            mkdir -p registry_branch
+            git -C registry_branch init -b registry
+            git -C registry_branch remote add origin "$registry_url"
+          fi
+
+      - name: Generate registry metadata
+        run: |
+          python3 scripts/generate_registry.py \
+            --registry-dir registry_branch \
+            --c3l c3api.c3l
+
+      - name: Commit and push registry branch
+        run: |
+          cd registry_branch
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Registry metadata is already up to date."
+          else
+            git commit -m "Update registry metadata"
+            git push -u origin registry
+          fi

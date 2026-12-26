@@ -1,7 +1,7 @@
 """Session-scoped fixtures for the c3-api integration tests.
 
-The fixtures package the repository source as a ``c3api.c3l`` library, build
-the standalone test application against that package, and launch the
+The fixtures build the repository's source library as a ``c3api.c3l`` package,
+build the standalone test application against that package, and launch the
 compiled server for the duration of the test session.
 """
 
@@ -15,7 +15,6 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
-import zipfile
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -44,11 +43,12 @@ def _report(config: pytest.Config, message: str) -> None:
 
 
 def _build_c3l(destination: Path, config: pytest.Config) -> Path:
-    """Package the framework sources into a ``c3api.c3l`` archive.
+    """Build the framework's source library archive with ``c3c``.
 
-    All C3 sources are flattened into the archive root. Nested source paths are
-    prefixed with ``__`` so files with the same basename, such as
-    ``middleware.c3`` and ``routing/middleware.c3``, do not overwrite each other.
+    The ``c3api`` project target is a ``source-lib`` target, so
+    ``c3c build c3api`` generates ``c3api.c3l`` together with its manifest.
+    The output directory is redirected into the temporary test workspace so
+    the repository's own ``build/`` output is left alone.
 
     Args:
         destination: Path where the finished ``c3api.c3l`` archive is written.
@@ -56,27 +56,31 @@ def _build_c3l(destination: Path, config: pytest.Config) -> Path:
 
     Returns:
         The path to the created ``c3api.c3l`` archive.
+
+    Raises:
+        RuntimeError: If ``c3c`` fails or does not produce the archive.
     """
     _report(config, f"integration: building {C3L_NAME}")
 
-    staging = destination.parent / "c3api-package"
-    if staging.exists():
-        shutil.rmtree(staging)
-    staging.mkdir(parents=True)
-
-    source_root = REPO_ROOT / "src"
-    for source_file in sorted(source_root.rglob("*.c3")):
-        relative = source_file.relative_to(source_root)
-        archive_name = "__".join(relative.parts)
-        shutil.copy2(source_file, staging / archive_name)
-
-    shutil.copy2(REPO_ROOT / "manifest.json", staging / "manifest.json")
-
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for entry in sorted(staging.iterdir()):
-            if entry.is_file():
-                archive.write(entry, entry.name)
+    result = subprocess.run(
+        [
+            "c3c",
+            "build",
+            "c3api",
+            "--output-dir",
+            str(destination.parent),
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"failed to build {C3L_NAME}\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+        )
+    if not destination.exists():
+        raise RuntimeError(f"{C3L_NAME} was not created at {destination}")
 
     _report(config, f"integration: built {C3L_NAME} at {destination}")
     return destination

@@ -42,7 +42,7 @@ This creates a project with `src/main.c3` and a `lib/` directory for dependencie
 
 === "Source checkout (contributors)"
 
-    To work on c3-api itself or try the bundled examples, clone the repository and build the library:
+    To work on c3-api itself or try the bundled examples, clone the repository and build the source library package:
 
     ```bash
     git clone https://github.com/Dr0f0x/c3-api.git
@@ -50,7 +50,7 @@ This creates a project with `src/main.c3` and a `lib/` directory for dependencie
     c3c build c3api
     ```
 
-    Then run the minimal example:
+    This writes `build/c3api.c3l` with a generated manifest, ready to place in another project's `lib/` directory. Then run the minimal example:
 
     ```bash
     c3c run minimal-demo

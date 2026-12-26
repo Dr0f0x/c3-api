@@ -64,14 +64,14 @@ fn HttpVerb? parse_verb(String verb)
 {
 	switch (verb)
 	{
-		case "HEAD": return HttpVerb.HEAD;
-		case "GET": return HttpVerb.GET;
-		case "PATCH": return HttpVerb.PATCH;
-		case "POST": return HttpVerb.POST;
-		case "PUT": return HttpVerb.PUT;
-		case "DELETE": return HttpVerb.DELETE;
+		case "HEAD":    return HttpVerb.HEAD;
+		case "GET":     return HttpVerb.GET;
+		case "PATCH":   return HttpVerb.PATCH;
+		case "POST":    return HttpVerb.POST;
+		case "PUT":     return HttpVerb.PUT;
+		case "DELETE":  return HttpVerb.DELETE;
 		case "OPTIONS": return HttpVerb.OPTIONS;
-		case "TRACE": return HttpVerb.TRACE;
+		case "TRACE":   return HttpVerb.TRACE;
 		case "CONNECT": return HttpVerb.CONNECT;
 		default:
 			return http::INVALID_VERB~;

@@ -7,7 +7,7 @@ lives under [`examples/`](https://github.com/Dr0f0x/c3-api/tree/main/examples).
 
 ## Running the examples
 
-From a source checkout, build the library once:
+From a source checkout, build the library package once (`build/c3api.c3l`):
 
 ```bash
 c3c build c3api
